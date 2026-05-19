@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI · 管理后台</title>
+<style>
+  :root {
+    --primary: #8B5CF6; --primary-light: #EDE9FE; --accent: #F59E0B; --warm: #F472B6;
+    --bg: #FFFBF7; --card: #FFFFFF; --text: #2D2A32; --text-secondary: #6B6570;
+    --border: #F3E8FF; --shadow: 0 8px 32px rgba(139,92,246,0.08);
+    --shadow-lg: 0 20px 60px rgba(139,92,246,0.15); --radius: 24px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh; }
+  #app { max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px) } to { opacity:1; transform:translateY(0) } }
+  .anim-fade { animation: fadeUp 0.5s ease-out forwards; }
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px 24px; margin-bottom: 20px; border: 1px solid var(--border); }
+  .btn { display: inline-block; border: none; padding: 12px 28px; font-size: 14px; border-radius: 14px; cursor: pointer; font-weight: 700; transition: all .3s; background: linear-gradient(135deg, var(--primary), var(--warm)); color: #fff; box-shadow: 0 4px 16px rgba(139,92,246,0.3); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139,92,246,0.4); }
+  .btn-sm { padding: 8px 18px; font-size: 13px; border-radius: 10px; }
+  .center { text-align: center; } .mt-4 { margin-top: 16px; } .mb-4 { margin-bottom: 16px; }
+
+  /* 登录 */
+  .login-wrap { max-width: 400px; margin: 80px auto; text-align: center; }
+  .login-wrap h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(135deg, var(--primary), var(--warm)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .login-wrap p { color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+  .login-wrap input { width: 100%; padding: 16px; font-size: 16px; border-radius: 16px; border: 2px solid var(--border); outline: none; margin-bottom: 16px; text-align: center; }
+  .login-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
+
+  /* 统计卡片 */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+  .stat-card { background: linear-gradient(135deg, var(--primary), var(--warm)); border-radius: 20px; padding: 24px; color: #fff; text-align: center; }
+  .stat-card.accent { background: linear-gradient(135deg, var(--accent), #FBBF24); }
+  .stat-card.teal { background: linear-gradient(135deg, #14B8A6, #06B6D4); }
+  .stat-card.rose { background: linear-gradient(135deg, #F43F5E, #FB7185); }
+  .stat-num { font-size: 32px; font-weight: 800; margin-bottom: 4px; }
+  .stat-label { font-size: 13px; opacity: 0.9; }
+
+  /* 图表 */
+  .chart-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .bar-row { display: flex; align-items: center; margin-bottom: 10px; }
+  .bar-label { width: 56px; font-size: 13px; font-weight: 600; color: var(--text-secondary); flex-shrink: 0; text-align: right; margin-right: 12px; }
+  .bar-track { flex: 1; height: 24px; background: #F3E8FF; border-radius: 12px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 12px; transition: width 0.8s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; font-size: 11px; font-weight: 700; color: #fff; }
+  .bar-val { width: 40px; font-size: 12px; color: var(--text-secondary); text-align: right; margin-left: 8px; flex-shrink: 0; }
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* 表格 */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; padding: 12px 10px; font-size: 12px; color: var(--text-secondary); font-weight: 600; border-bottom: 2px solid var(--border); }
+  .data-table td { padding: 12px 10px; border-bottom: 1px solid #F3E8FF; }
+  .data-table tr:hover { background: #FAF5FF; }
+  .type-badge { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+  .empty-state div { font-size: 48px; margin-bottom: 16px; }
+
+  @media (max-width: 768px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="mbti-onboard-data.js"></script>
+<script>
+const PASSWORD = 'mbti2024';
+let isLoggedIn = false;
+let rawData = [];
+let selectedIds = new Set();
+// 纯前端模式，无需后端API
+const API_BASE = '';
+
+function $(id){ return document.getElementById(id); }
+const app = $('app');
+
+function render(){
+  if(!isLoggedIn){ renderLogin(); }
+  else { renderDashboard(); }
+}
+
+function renderLogin(){
+  app.innerHTML = `<div class="card login-wrap anim-fade">
+    <h1>MBTI 管理后台</h1>
+    <p>拥抱不完美的自己 · 数据统计中心</p>
+    <input type="password" id="pwInput" placeholder="请输入管理密码" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn" onclick="doLogin()">进入后台</button>
+    <div class="mt-4" style="font-size:12px;color:var(--text-secondary);">提示：若忘记密码，请联系管理员</div>
+  </div>`;
+  $('pwInput').focus();
+}
+
+function doLogin(){
+  const v = $('pwInput').value.trim();
+  if(v === PASSWORD){ isLoggedIn = true; localStorage.removeItem('mbti_embrace_data'); loadData(); }
+  else { alert('密码错误'); }
+}
+
+async function loadData(){
+  // 纯前端模式：从 localStorage 或导入的数据加载
+  try {
+    var imported = localStorage.getItem('mbti_admin_imported');
+    if(imported){
+      rawData = JSON.parse(imported);
+    } else {
+      rawData = [];
+    }
+    selectedIds.clear();
+    console.log('管理端加载数据: ' + rawData.length + ' 条记录');
+    renderDashboard();
+  } catch(e) {
+    console.error('loadData error:', e);
+    rawData = [];
+    renderDashboard();
+  }
+}
+
+function importData(){
+  var input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try {
+        var data = JSON.parse(evt.target.result);
+        if(Array.isArray(data)){
+          // 导入新数据（合并去重）
+          var existingIds = new Set(rawData.map(d => d.id));
+          var newRecords = data.filter(d => !existingIds.has(d.id));
+          rawData = rawData.concat(newRecords);
+          localStorage.setItem('mbti_admin_imported', JSON.stringify(rawData));
+          alert('导入成功！新增 ' + newRecords.length + ' 条记录，现有共 ' + rawData.length + ' 条');
+          selectedIds.clear();
+          renderDashboard();
+        } else if(data && typeof data === 'object'){
+          // 单条记录
+          if(!rawData.find(d => d.id === data.id)){
+            rawData.push(data);
+            localStorage.setItem('mbti_admin_imported', JSON.stringify(rawData));
+            alert('导入单条记录成功！');
+            renderDashboard();
+          } else {
+            alert('该记录已存在，跳过');
+          }
+        }
+      } catch(err) {
+        alert('JSON解析失败，请检查文件格式: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function renderDashboard(){
+  if(rawData.length === 0){
+    app.innerHTML = `<div class="card empty-state anim-fade"><div>📭</div><p>暂无测评数据</p><p style="font-size:13px;margin-top:8px;">请先导入测评数据（从用户端下载的JSON文件）</p><div style="margin-top:16px;text-align:left;max-width:480px;margin-left:auto;margin-right:auto;background:#F8F9FA;border-radius:12px;padding:16px;font-size:12px;color:#666;line-height:1.8;"><strong>使用指南：</strong><br>1. 用户完成测评后，数据会自动下载为JSON文件<br>2. 点击「导入数据」，选择用户发送的JSON文件<br>3. 支持批量导入多个JSON文件，自动合并去重<br>4. 数据存储在浏览器本地，换电脑需重新导入</div><button class="btn btn-sm mt-4" onclick="importData()">📥 导入数据</button></div>`;
+    return;
+  }
+
+  // 统计计算
+  const total = rawData.length;
+  const todayStr = new Date().toISOString().slice(0,10);
+  const todayCount = rawData.filter(d => d.timestamp && d.timestamp.slice(0,10) === todayStr).length;
+
+  const typeCount = {};
+  const roleCount = {};
+  const dimSum = { ei:0, sn:0, tf:0, jp:0 };
+  rawData.forEach(d => {
+    typeCount[d.type] = (typeCount[d.type]||0)+1;
+    if(d.role && d.role.trim()){ roleCount[d.role] = (roleCount[d.role]||0)+1; }
+    else if(d.role === ''){ roleCount['未选择'] = (roleCount['未选择']||0)+1; }
+    if(d.pct){
+      Object.keys(d.pct).forEach(k => { dimSum[k] += d.pct[k]; });
+    }
+  });
+  const typeEntries = Object.entries(typeCount).sort((a,b)=>b[1]-a[1]);
+  const topType = typeEntries[0];
+  const dimAvg = {};
+  Object.keys(dimSum).forEach(k => { dimAvg[k] = Math.round(dimSum[k]/total); });
+
+  let html = `<div class="anim-fade">`;
+
+  // 顶部统计
+  html += `<div class="stat-grid">
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">总测评人数</div></div>
+    <div class="stat-card accent"><div class="stat-num">${todayCount}</div><div class="stat-label">今日测评</div></div>
+    <div class="stat-card teal"><div class="stat-num">${topType[0]}</div><div class="stat-label">最多类型 (${topType[1]}人)</div></div>
+  </div>`;
+
+  html += `<div class="chart-grid">`;
+
+  // 16型分布
+  html += `<div class="card"><div class="chart-title">📊 16型人格分布</div>`;
+  const maxTypeCount = topType[1];
+  const typeColors = ['bg-violet-500','bg-pink-500','bg-amber-500','bg-sky-500','bg-emerald-500','bg-rose-500','bg-indigo-500','bg-orange-500'];
+  typeEntries.forEach(([type,count],i) => {
+    const pct = Math.round((count/total)*100);
+    const color = typeColors[i % typeColors.length];
+    html += `<div class="bar-row"><div class="bar-label">${type}</div><div class="bar-track"><div class="bar-fill ${color}" style="width:${(count/maxTypeCount)*100}%;background:linear-gradient(90deg,var(--primary),var(--warm))">${count}人</div></div><div class="bar-val">${pct}%</div></div>`;
+  });
+  html += `</div>`;
+
+  // 四维度平均
+  html += `<div class="card"><div class="chart-title">🌡️ 四维度平均倾向</div>`;
+  const dims = [
+    {key:'ei',label:'E/I',left:'内向',right:'外向',color:'dbe'},
+    {key:'sn',label:'S/N',left:'直觉',right:'实感',color:'dsn'},
+    {key:'tf',label:'T/F',left:'情感',right:'思考',color:'dtf'},
+    {key:'jp',label:'J/P',left:'知觉',right:'判断',color:'djp'}
+  ];
+  dims.forEach(d => {
+    const v = dimAvg[d.key];
+    html += `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;"><span>${d.label}</span><span>${v>=50?d.right:d.left} ${Math.abs(v-50)*2}%</span></div><div style="height:28px;background:#F3E8FF;border-radius:14px;overflow:hidden;"><div style="height:100%;border-radius:14px;width:${v}%;transition:width 1s ease;background:linear-gradient(90deg,var(--primary),var(--warm));display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:12px;font-weight:800;color:#fff;">${v}%</div></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary);margin-top:4px;"><span>${d.left} ${100-v}%</span><span>${d.right} ${v}%</span></div></div>`;
+  });
+  html += `</div>`;
+
+  html += `</div>`; // end chart-grid
+
+  // 最近记录
+  html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div class="chart-title" style="margin:0;">📋 测评记录 (${total}条)</div><div style="display:flex;gap:8px;"><button class="btn btn-sm" onclick="importData()">📥 导入数据</button><button class="btn btn-sm" onclick="exportData()">导出JSON</button></div></div>`;
+  html += `<div style="display:flex;gap:8px;margin-bottom:16px;align-items:center;"><label style="font-size:13px;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"> 全选</label><button class="btn btn-sm" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);" onclick="generateTeamReport()">📊 生成团队报告</button><button class="btn btn-sm" style="background:linear-gradient(135deg,#10B981,#34D399);" onclick="deduplicate()">🧹 一键去重</button><button class="btn btn-sm" style="background:linear-gradient(135deg,#EF4444,#F472B6);" onclick="batchDelete()">批量删除</button><button class="btn btn-sm" style="background:#6B7280;" onclick="clearAll()">清空所有数据</button></div>`;
+  html += `<div style="overflow-x:auto;"><table class="data-table"><thead><tr><th style="width:36px;"><input type="checkbox" id="selectAllHeader" onchange="toggleSelectAll(this)"></th><th>时间</th><th>花名</th><th>类型</th><th>E/I</th><th>S/N</th><th>T/F</th><th>J/P</th><th>操作</th></tr></thead><tbody>`;
+  const recent = [...rawData].reverse();
+  recent.forEach(d => {
+    const dt = d.timestamp ? new Date(d.timestamp).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '-';
+    const p = d.pct || {};
+    const checked = selectedIds.has(d.id) ? 'checked' : '';
+    html += `<tr><td><input type="checkbox" data-id="${d.id}" onchange="toggleRow(${d.id},this.checked)" ${checked}></td><td>${dt}</td><td>${d.nickname||'-'}</td><td><span class="type-badge">${d.type||'?'}</span></td><td>${p.ei!==undefined?p.ei+'%':'-'}</td><td>${p.sn!==undefined?p.sn+'%':'-'}</td><td>${p.tf!==undefined?p.tf+'%':'-'}</td><td>${p.jp!==undefined?p.jp+'%':'-'}</td><td><button class="btn btn-sm" style="padding:6px 12px;font-size:12px;background:linear-gradient(135deg,#10B981,#06B6D4);" onclick="renderPersonalReport(${d.id})">任用报告</button><button class="btn btn-sm" style="padding:6px 12px;font-size:12px;background:linear-gradient(135deg,#EF4444,#F472B6);" onclick="deleteOne(${d.id})">删除</button></td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+
+  html += `</div>`;
+  app.innerHTML = html;
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(rawData, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mbti_embrace_data_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function toggleRow(id, checked){
+  if(checked) selectedIds.add(id);
+  else selectedIds.delete(id);
+  updateSelectAllState();
+}
+
+function toggleSelectAll(el){
+  const checked = el.checked;
+  document.querySelectorAll('.data-table tbody input[type="checkbox"]').forEach(cb => {
+    cb.checked = checked;
+    const id = parseInt(cb.getAttribute('data-id'));
+    if(checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+  });
+  const other = el.id === 'selectAll' ? $('selectAllHeader') : $('selectAll');
+  if(other) other.checked = checked;
+}
+
+function updateSelectAllState(){
+  const allBoxes = document.querySelectorAll('.data-table tbody input[type="checkbox"]');
+  const allChecked = allBoxes.length > 0 && Array.from(allBoxes).every(cb => cb.checked);
+  const sa = $('selectAll');
+  const sah = $('selectAllHeader');
+  if(sa) sa.checked = allChecked;
+  if(sah) sah.checked = allChecked;
+}
+
+async function deleteOne(id){
+  if(!confirm('确定要删除这条记录吗？')) return;
+  rawData = rawData.filter(d => d.id !== id);
+  localStorage.setItem('mbti_admin_imported', JSON.stringify(rawData));
+  selectedIds.delete(id);
+  renderDashboard();
+}
+
+async function deduplicate(){
+  if(rawData.length === 0){ alert('没有数据可去重'); return; }
+  if(!confirm('确定要删除重复记录吗？系统会保留每组重复记录中的第一条，删除后续的重复项。')) return;
+  
+  // 按 nickname + type + 分钟级时间 分组，保留每组第一条
+  const seen = new Map();
+  const duplicates = [];
+  rawData.forEach(d => {
+    const timeKey = d.timestamp ? d.timestamp.slice(0,16) : 'unknown'; // 精确到分钟
+    const key = (d.nickname || '') + '|' + (d.type || '') + '|' + timeKey;
+    if(seen.has(key)){
+      duplicates.push(d.id);
+    } else {
+      seen.set(key, d.id);
+    }
+  });
+  
+  if(duplicates.length === 0){ alert('未发现重复记录！'); return; }
+  if(!confirm('发现 ' + duplicates.length + ' 条重复记录，确定删除吗？')) return;
+  
+  rawData = rawData.filter(d => !duplicates.includes(d.id));
+  localStorage.setItem('mbti_admin_imported', JSON.stringify(rawData));
+  alert('已删除 ' + duplicates.length + ' 条重复记录！');
+  renderDashboard();
+}
+
+async function batchDelete(){
+  if(selectedIds.size === 0){ alert('请先勾选要删除的记录'); return; }
+  if(!confirm('确定要删除选中的 ' + selectedIds.size + ' 条记录吗？此操作不可恢复！')) return;
+  rawData = rawData.filter(d => !selectedIds.has(d.id));
+  localStorage.setItem('mbti_admin_imported', JSON.stringify(rawData));
+  selectedIds.clear();
+  renderDashboard();
+}
+
+async function clearAll(){
+  if(!confirm('确定要清空所有测评数据吗？此操作不可恢复！')) return;
+  if(!confirm('再次确认：所有 ' + rawData.length + ' 条记录将被永久删除，确定继续？')) return;
+  rawData = [];
+  localStorage.removeItem('mbti_admin_imported');
+  selectedIds.clear();
+  renderDashboard();
+}
+
+function generateTeamReport(){
+  if(selectedIds.size === 0){ alert('请先勾选要生成报告的团队成员'); return; }
+  renderTeamReportSetup();
+}
+
+function renderTeamReportSetup(){
+  const selectedMembers = rawData.filter(d => selectedIds.has(d.id));
+  let html = `<div class="anim-fade">`;
+  html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;"><h2 style="font-size:20px;font-weight:800;">📊 生成团队报告</h2><button class="btn btn-sm" onclick="renderDashboard()">← 返回</button></div>`;
+  html += `<div style="margin-bottom:20px;"><label style="display:block;font-size:13px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">团队名称</label><input type="text" id="teamNameInput" placeholder="例如：产品研发部、2026管培生团队..." style="width:100%;padding:14px 16px;font-size:15px;border-radius:14px;border:2px solid var(--border);outline:none;" onkeydown="if(event.key==='Enter')confirmTeamReport()"></div>`;
+  html += `<div style="margin-bottom:16px;font-size:13px;color:var(--text-secondary);">已选择 <strong style="color:var(--primary);">${selectedMembers.length}</strong> 位成员：</div>`;
+  html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px;">`;
+  selectedMembers.forEach(d => {
+    html += `<div style="background:linear-gradient(135deg,#FAF5FF,#FFF0F5);border-radius:16px;padding:16px;border-left:4px solid var(--primary);"><div style="font-size:15px;font-weight:700;margin-bottom:4px;">${d.nickname||'-'}</div><div style="font-size:13px;color:var(--text-secondary);">${d.type||'?'}</div></div>`;
+  });
+  html += `</div>`;
+  html += `<button class="btn" onclick="confirmTeamReport()">✨ 生成团队报告</button>`;
+  html += `</div></div>`;
+  app.innerHTML = html;
+  $('teamNameInput').focus();
+}
+
+function confirmTeamReport(){
+  const name = $('teamNameInput').value.trim() || '未命名团队';
+  const members = rawData.filter(d => selectedIds.has(d.id));
+  renderTeamReportResult(members, name);
+}
+
+function renderTeamReportResult(members, teamName){
+  const total = members.length;
+
+  // 统计计算
+  const typeCount = {};
+  const dimCount = { e:0, i:0, s:0, n:0, t:0, f:0, j:0, p:0 };
+  members.forEach(d => {
+    typeCount[d.type] = (typeCount[d.type]||0)+1;
+    if(d.type && d.type.length >= 4){
+      const t = d.type.toUpperCase();
+      if(t[0] === 'E') dimCount.e++; else if(t[0] === 'I') dimCount.i++;
+      if(t[1] === 'S') dimCount.s++; else if(t[1] === 'N') dimCount.n++;
+      if(t[2] === 'T') dimCount.t++; else if(t[2] === 'F') dimCount.f++;
+      if(t[3] === 'J') dimCount.j++; else if(t[3] === 'P') dimCount.p++;
+    }
+  });
+  const dimAvg = {
+    ei: total ? Math.round((dimCount.e / total) * 100) : 50,
+    sn: total ? Math.round((dimCount.s / total) * 100) : 50,
+    tf: total ? Math.round((dimCount.t / total) * 100) : 50,
+    jp: total ? Math.round((dimCount.j / total) * 100) : 50
+  };
+
+  const typeEntries = Object.entries(typeCount).sort((a,b)=>b[1]-a[1]);
+  const topType = typeEntries[0];
+  const topTypePct = Math.round((topType[1]/total)*100);
+  const typeDiversity = typeEntries.length;
+
+  // 团队特点分析
+  const eiLabel = dimAvg.ei >= 50 ? '外向' : '内向';
+  const snLabel = dimAvg.sn >= 50 ? '实感' : '直觉';
+  const tfLabel = dimAvg.tf >= 50 ? '思考' : '情感';
+  const jpLabel = dimAvg.jp >= 50 ? '判断' : '知觉';
+  const teamMbti = (dimAvg.ei>=50?'E':'I') + (dimAvg.sn>=50?'S':'N') + (dimAvg.tf>=50?'T':'F') + (dimAvg.jp>=50?'J':'P');
+
+  // 多样性评价
+  let diversityText = '';
+  if(typeDiversity === 1) diversityText = '团队MBTI类型高度统一，<strong>' + topType[0] + '</strong>占比' + topTypePct + '%。这种一致性有利于快速达成共识、统一行动，但需注意避免「思维同质化」导致的盲点。';
+  else if(typeDiversity <= 3) diversityText = '团队以<strong>' + topType[0] + '</strong>为主导（' + topTypePct + '%），同时包含' + (typeDiversity-1) + '种其他类型。主导类型提供方向感，其他类型补充视角，是一支「有核心、有层次」的队伍。';
+  else if(typeDiversity <= 8) diversityText = '团队包含<strong>' + typeDiversity + '</strong>种MBTI类型，以<strong>' + topType[0] + '</strong>稍占优势（' + topTypePct + '%）。类型多样性较高，意味着团队拥有丰富的认知视角和解决问题的多元路径。';
+  else diversityText = '团队MBTI类型极其丰富，包含<strong>' + typeDiversity + '</strong>种不同类型！没有单一主导类型。这是一支「全明星」式的多元化团队，创意和视角的碰撞将非常激烈，管理上需要更强的协调能力。';
+
+  // 维度特点
+  let dimDesc = [];
+  if(Math.abs(dimAvg.ei-50) >= 10) dimDesc.push('团队整体偏<strong>' + eiLabel + '</strong>（' + dimAvg.ei + '%）——' + (dimAvg.ei>=50?'善于对外沟通、快速建立连接，但需注意给内向型成员留出独立思考空间。':'注重深度思考和独立工作，但需创造更多交流机会让想法流动起来。'));
+  if(Math.abs(dimAvg.sn-50) >= 10) dimDesc.push('团队整体偏<strong>' + snLabel + '</strong>（' + dimAvg.sn + '%）——' + (dimAvg.sn>=50?'脚踏实地、注重实际执行，但可适度引入前瞻性的创新探索。':'富有远见、善于发现可能性，但需加强落地执行和细节把控。'));
+  if(Math.abs(dimAvg.tf-50) >= 10) dimDesc.push('团队整体偏<strong>' + tfLabel + '</strong>（' + dimAvg.tf + '%）——' + (dimAvg.tf>=50?'逻辑清晰、结果导向，决策效率高，但需关注团队成员的情绪体验和关系维护。':'共情力强、氛围温暖，凝聚力好，但在关键决策时需要更多客观数据支撑。'));
+  if(Math.abs(dimAvg.jp-50) >= 10) dimDesc.push('团队整体偏<strong>' + jpLabel + '</strong>（' + dimAvg.jp + '%）——' + (dimAvg.jp>=50?'计划性强、推进有序，适合目标明确的长期项目，但需保留一定的灵活应变空间。':'灵活应变、善于抓住机会，适应性强，但需建立基本的节奏和里程碑防止散乱。'));
+  if(dimDesc.length === 0) dimDesc.push('团队四维度相对均衡，没有明显的单一倾向。这意味着团队内部存在天然的认知互补，不同类型的成员可以相互平衡，是一支「和而不同」的队伍。');
+
+  // 管理建议
+  const suggestions = [];
+  if(typeDiversity === 1){
+    suggestions.push({title:'引入「外部视角」机制',content:'由于团队类型高度统一，建议定期邀请外部顾问或跨部门同事参与关键讨论，用「外来者」视角挑战内部共识，防止集体盲区。'});
+    suggestions.push({title:'建立「反方角色」制度',content:'在重要决策前，指定一名成员扮演「魔鬼代言人」，强制提出反对意见和潜在风险。这能训练团队面对不同声音的能力。'});
+  } else if(typeDiversity >= 8){
+    suggestions.push({title:'用「共同语言」对齐认知',content:'类型极度多样意味着沟通成本较高。建议建立团队的「决策术语表」和「优先级共识」，确保大家在同一个频道上讨论问题。'});
+    suggestions.push({title:'按认知风格分组协作',content:'在大型项目中，可按认知相似度将团队分为2-3个小组（如「创意组」「执行组」「分析组」），组内高效产出，组间定期交叉Review。'});
+  }
+  if(dimAvg.ei >= 60 && dimAvg.sn >= 60){
+    suggestions.push({title:'给「深潜者」创造安静空间',content:'团队偏外向+实感，节奏快、互动多。建议设置「无会议时段」（如每天下午2-4点），让需要专注的成员有不被打扰的深潜时间。'});
+  }
+  if(dimAvg.tf <= 40){
+    suggestions.push({title:'在决策流程中加入「情感检查点」',content:'团队偏情感型，建议在做重大决策时，专门留一轮「感受分享」：「这个决定对团队成员的情绪影响是什么？有人感到不安吗？」'});
+  }
+  if(dimAvg.jp >= 60){
+    suggestions.push({title:'设置「灵活缓冲带」',content:'团队偏判断型，喜欢确定性和计划性。建议在季度计划中预留10-15%的「灵活资源」，用于应对突发机会或调整方向，避免过度僵化。'});
+  }
+  if(dimAvg.jp <= 40){
+    suggestions.push({title:'建立「最小可行节奏」',content:'团队偏知觉型，灵活但容易散乱。建议每周固定一个「同步时刻」（如周一晨会+周五复盘），用最小结构保证基本对齐，其余时间保持自由。'});
+  }
+  if(suggestions.length === 0){
+    suggestions.push({title:'定期「团队健康度」诊断',content:'建议每季度做一次简短的团队回顾：「过去三个月，我们最顺畅的协作时刻是什么？最卡壳的地方是什么？」用数据+感受双维度持续优化团队运作。'});
+    suggestions.push({title:'建立「能力互补地图」',content:'将每位成员的MBTI类型、擅长领域、成长意愿可视化在一张团队地图上。新项目启动时，先看地图再组队，让人岗匹配更科学。'});
+  }
+
+  let html = `<div class="anim-fade">`;
+
+  // ===== 头部 =====
+  html += `<div class="card" style="text-align:center;padding:36px 24px;"><div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">MBTI 团队分析报告</div><h1 style="font-size:32px;font-weight:800;background:linear-gradient(135deg,var(--primary),var(--warm));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;">${teamName}</h1><div style="font-size:15px;color:var(--text-secondary);">共 ${total} 位成员 · 团队综合类型 <strong style="color:var(--primary);">${teamMbti}</strong></div><div style="margin-top:20px;display:flex;gap:8px;justify-content:center;"><button class="btn btn-sm" onclick="renderDashboard()">← 返回后台</button><button class="btn btn-sm" style="background:linear-gradient(135deg,#10B981,#06B6D4);" onclick="window.print()">🖨️ 打印报告</button></div></div>`;
+
+  // ===== 四维度团队画像 —— 统一紫色调 + 主导侧高亮 =====
+  html += `<div class="card"><div class="chart-title">🧬 团队四维度画像（均值 · 左右对比）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">`;
+  const dims = [
+    {key:'ei',label:'E/I 外向-内向',left:'内向 I',right:'外向 E',val:dimAvg.ei},
+    {key:'sn',label:'S/N 实感-直觉',left:'直觉 N',right:'实感 S',val:dimAvg.sn},
+    {key:'tf',label:'T/F 思考-情感',left:'情感 F',right:'思考 T',val:dimAvg.tf},
+    {key:'jp',label:'J/P 判断-知觉',left:'知觉 P',right:'判断 J',val:dimAvg.jp}
+  ];
+  dims.forEach(d => {
+    const v = d.val;
+    const leftPct = 100 - v;
+    const isRight = v >= 50;
+    const clarity = Math.abs(v - 50) * 2;
+    const dominantSide = isRight ? d.right : d.left;
+    const dominantPct = isRight ? v : leftPct;
+    const dominantColor = '#7C3AED'; // 深紫 — 主导侧
+    const subColor = '#DDD6FE';    // 浅紫 — 非主导侧
+    const subTextColor = '#6D28D9';
+
+    html += `<div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:700;color:var(--text);">${d.label}</span>
+        <span style="font-size:13px;font-weight:800;color:${dominantColor};">主导 ${dominantSide} ${dominantPct}% · 清晰度 ${clarity}%</span>
+      </div>
+      <div style="display:flex;height:40px;border-radius:20px;overflow:hidden;position:relative;background:#F5F3FF;">
+        <div style="width:${leftPct}%;background:${isRight?subColor:dominantColor};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:${isRight?subTextColor:'#fff'};transition:width 1s ease;">${d.left} ${leftPct}%</div>
+        <div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;z-index:2;box-shadow:0 0 4px rgba(0,0,0,0.1);"></div>
+        <div style="width:${v}%;background:${isRight?dominantColor:subColor};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:${isRight?'#fff':subTextColor};transition:width 1s ease;">${d.right} ${v}%</div>
+      </div>
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  // ===== 团队特点 =====
+  html += `<div class="card"><div class="chart-title">🔮 团队特点</div><div style="background:linear-gradient(135deg,#FAF5FF,#FFF0F5);border-radius:16px;padding:20px;border-left:4px solid var(--primary);margin-bottom:16px;font-size:15px;line-height:1.8;color:var(--text);">${diversityText}</div>`;
+  dimDesc.forEach(desc => {
+    html += `<div style="background:#F8F9FA;border-radius:12px;padding:14px 16px;margin-bottom:10px;font-size:14px;line-height:1.7;color:var(--text-secondary);"><span style="color:var(--primary);font-weight:700;margin-right:6px;">▸</span>${desc}</div>`;
+  });
+  html += `</div>`;
+
+  // ===== MBTI 类型分布 —— 全宽独占 =====
+  html += `<div class="card"><div class="chart-title">📊 MBTI 类型分布</div>`;
+  const maxTypeCount = topType[1];
+  typeEntries.forEach(([type,count],i) => {
+    const pct = Math.round((count/total)*100);
+    const isTop = i === 0;
+    const barColor = isTop ? 'linear-gradient(90deg,#7C3AED,#A855F7)' : 'linear-gradient(90deg,#C4B5FD,#DDD6FE)';
+    const textColor = isTop ? '#fff' : '#6D28D9';
+    html += `<div class="bar-row"><div class="bar-label" style="width:60px;font-weight:700;color:${isTop?'#7C3AED':'var(--text-secondary)'}">${type}</div><div class="bar-track"><div class="bar-fill" style="width:${(count/maxTypeCount)*100}%;background:${barColor};color:${textColor}">${count}人</div></div><div class="bar-val" style="font-weight:700;color:${isTop?'#7C3AED':'var(--text-secondary)'}">${pct}%</div></div>`;
+  });
+  html += `</div>`;
+
+  // ===== 成员明细 =====
+  html += `<div class="card"><div class="chart-title">👥 成员明细</div><div style="overflow-x:auto;"><table class="data-table"><thead><tr><th>花名</th><th>类型</th><th>E/I</th><th>S/N</th><th>T/F</th><th>J/P</th></tr></thead><tbody>`;
+  members.forEach(d => {
+    const p = d.pct || {};
+    html += `<tr><td><strong>${d.nickname||'-'}</strong></td><td><span class="type-badge">${d.type||'?'}</span></td><td>${p.ei!==undefined?p.ei+'%':'-'}</td><td>${p.sn!==undefined?p.sn+'%':'-'}</td><td>${p.tf!==undefined?p.tf+'%':'-'}</td><td>${p.jp!==undefined?p.jp+'%':'-'}</td></tr>`;
+  });
+  html += `</tbody></table></div></div>`;
+
+  // ===== 管理建议 =====
+  html += `<div class="card"><div class="chart-title">💡 管理建议</div>`;
+  suggestions.forEach((s,i) => {
+    html += `<div style="background:linear-gradient(135deg,#FAF5FF,#FFF0F5);border-radius:16px;padding:18px;margin-bottom:14px;border-left:4px solid var(--primary);"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--warm));color:#fff;font-size:13px;font-weight:800;">${i+1}</span><div style="font-size:15px;font-weight:700;color:var(--text);">${s.title}</div></div><div style="font-size:14px;color:var(--text-secondary);line-height:1.7;">${s.content}</div></div>`;
+  });
+  html += `</div>`;
+
+  html += `</div>`;
+  app.innerHTML = html;
+}
+
+function renderPersonalReport(id) {
+  try {
+    var d = rawData.find(function(x) { return x.id == id; });
+    if (!d) { alert('未找到该成员的数据'); return; }
+    if (!d.type) { alert('该成员尚未完成测评，无MBTI类型'); return; }
+    if (!ONBOARD_REPORTS[d.type]) { alert('融入报告数据暂未就绪（类型：' + d.type + '），请稍后再试'); return; }
+    var r = ONBOARD_REPORTS[d.type];
+    var html = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>MBTI融入报告 - ' + d.nickname + ' (' + d.type + ')</title><style>body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;max-width:800px;margin:0 auto;padding:40px 24px;line-height:1.8;color:#2D2A32;}h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,#8B5CF6,#F472B6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}h2{font-size:20px;font-weight:700;color:#8B5CF6;margin-top:32px;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #EDE9FE;}h3{font-size:16px;font-weight:700;color:#6B6570;margin-top:20px;margin-bottom:10px;}h4{font-size:14px;font-weight:700;margin-top:16px;margin-bottom:6px;color:#8B5CF6;}.card{background:#fff;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 4px 16px rgba(139,92,246,0.08);border:1px solid #F3E8FF;}.badge{display:inline-block;background:linear-gradient(135deg,#8B5CF6,#F472B6);color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-right:6px;margin-bottom:6px;}.label{color:#6B6570;font-size:13px;font-weight:600;margin-bottom:4px;}.value{font-size:14px;margin-bottom:12px;}.stars{color:#F59E0B;font-size:14px;}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}@media(max-width:600px){.grid{grid-template-columns:1fr;}}.tip-box{background:linear-gradient(135deg,#FAF5FF,#FFF0F5);border-radius:12px;padding:14px;margin-bottom:10px;border-left:4px solid #8B5CF6;font-size:13px;}.warn-box{background:#FEF3C7;border-radius:12px;padding:14px;margin-bottom:10px;border-left:4px solid #F59E0B;font-size:13px;}.print-btn{position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,#8B5CF6,#F472B6);color:#fff;border:none;padding:14px 28px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(139,92,246,0.4);}@media print{.print-btn{display:none;}body{padding:20px;}.card{box-shadow:none;border:1px solid #ddd;}}</style></head><body>';
+    html += '<div style="text-align:center;margin-bottom:32px;"><div style="font-size:13px;color:#6B6570;margin-bottom:8px;">MBTI · 拥抱不完美的自己</div><h1>' + d.type + ' · 个人融入报告</h1><div style="font-size:15px;color:#6B6570;">' + d.nickname + ' · ' + (d.role || '未选择角色') + '</div></div>';
+    html += '<div class="card"><h2>⚡ 能量画像</h2><div class="label">充电模式</div><div class="value">' + r.energy.chargeMode + '</div><div class="label">放电场景</div><div class="value">' + r.energy.drainScenes + '</div><h3>状态信号</h3>';
+    for (var i = 0; i < r.energy.states.length; i++) { var s = r.energy.states[i]; html += '<div class="tip-box"><strong>' + s.name + '</strong>：' + s.signal + '<br><span style="color:#8B5CF6;">团队行动：</span>' + s.teamAction + '</div>'; }
+    html += '</div>';
+    html += '<div class="card"><h2>🎯 贝尔宾角色映射</h2><div class="grid">';
+    for (var i = 0; i < r.roles.belbin.length; i++) { var b = r.roles.belbin[i]; html += '<div class="tip-box"><div style="display:flex;justify-content:space-between;"><strong>' + b.role + '</strong><span class="stars">' + b.match + '</span></div><div style="margin-top:4px;font-size:12px;">' + b.desc + '</div></div>'; }
+    html += '</div><h3>分工建议</h3><div class="label">主战场</div><div class="value">' + r.roles.suggest.main + '</div><div class="label">支持区</div><div class="value">' + r.roles.suggest.support + '</div><div class="label">回避区</div><div class="value" style="color:#EF4444;">' + r.roles.suggest.avoid + '</div></div>';
+    html += '<div class="card"><h2>💬 沟通适配</h2><h3>向上沟通</h3>';
+    for (var i = 0; i < r.communication.upward.length; i++) { var u = r.communication.upward[i]; html += '<div class="tip-box"><strong>' + u.pref + '</strong><br><span style="color:#8B5CF6;">建议：</span>' + u.advice + '</div>'; }
+    html += '<h3>平级协作</h3>';
+    for (var i = 0; i < r.communication.peer.length; i++) { var pe = r.communication.peer[i]; html += '<div class="tip-box"><strong>' + pe.scene + '</strong>：' + pe.best + '</div>'; }
+    html += '<div class="label">信息接收偏好</div><div class="value">' + r.communication.infoStyle + '</div></div>';
+    var months = [{ key: 'month1', label: '第1个月' }, { key: 'month2', label: '第2个月' }, { key: 'month3', label: '第3个月' }];
+    html += '<div class="card"><h2>📅 30-60-90天融入节奏</h2>';
+    for (var m = 0; m < months.length; m++) { var mo = r.onboarding[months[m].key]; html += '<h3>' + months[m].label + '：' + mo.goal + '</h3><div class="label">关键动作</div>'; for (var i = 0; i < mo.actions.length; i++) html += '<div class="value">• ' + mo.actions[i] + '</div>'; html += '<div class="label" style="color:#EF4444;">避坑指南</div>'; for (var i = 0; i < mo.pitfalls.length; i++) html += '<div class="warn-box">⚠ ' + mo.pitfalls[i] + '</div>'; }
+    html += '</div>';
+    html += '<div class="card"><h2>⚠️ 协作张力预警</h2><h3>潜在冲突</h3>';
+    for (var i = 0; i < r.tension.conflicts.length; i++) { var c = r.tension.conflicts[i]; html += '<div class="tip-box"><strong>' + c.with + '</strong>：' + c.scenario + '<br><span style="color:#8B5CF6;">缓冲：</span>' + c.buffer + '</div>'; }
+    html += '<h3>雷区</h3>';
+    for (var i = 0; i < r.tension.minefields.length; i++) { var mf = r.tension.minefields[i]; html += '<div class="warn-box"><strong>' + mf.name + '</strong>（' + mf.trigger + '）<br><span style="color:#8B5CF6;">解法：</span>' + mf.solution + '</div>'; }
+    html += '</div>';
+    html += '<div class="card"><h2>🌟 团队多样性价值</h2><h3>独特资产</h3>';
+    for (var i = 0; i < r.value.assets.length; i++) { var a = r.value.assets[i]; html += '<div class="tip-box"><strong>' + a.title + '</strong>：' + a.desc + '</div>'; }
+    html += '<h3>补位缺口</h3><div class="value">' + (r.value.gapFill ? r.value.gapFill.join('、') : '-') + '</div></div>';
+    html += '<div class="card"><h2>🚀 成长与发展</h2><h3>优势发展区</h3>';
+    for (var i = 0; i < r.growth.advantages.length; i++) { var adv = r.growth.advantages[i]; html += '<div class="tip-box"><strong>' + adv.area + '</strong>：' + adv.action + '</div>'; }
+    html += '<h3>盲区提示</h3>';
+    for (var i = 0; i < r.growth.blindspots.length; i++) { var bl = r.growth.blindspots[i]; html += '<div class="warn-box"><strong>' + bl.area + '</strong>（' + bl.signal + '）<br><span style="color:#8B5CF6;">行动：</span>' + bl.action + '</div>'; }
+    html += '</div>';
+    var mc = r.managerCard;
+    html += '<div class="card"><h2>🫡 管理者速查卡</h2><div class="grid"><div><div class="label">快速建立信任</div><div class="value">' + mc.quickTrust + '</div><div class="label">触发高能状态</div><div class="value">' + mc.triggerState + '</div><div class="label">避雷</div><div class="value" style="color:#EF4444;">' + mc.avoid + '</div></div><div><div class="label">最佳搭档</div><div class="value">' + mc.bestPartner + '</div><div class="label">第一次1on1</div><div class="value">' + mc.first1on1 + '</div><div class="label">紧急情况</div><div class="value">' + mc.emergency + '</div></div></div></div>';
+    html += '<div style="text-align:center;color:#6B6570;font-size:12px;margin-top:40px;padding-top:20px;border-top:1px solid #F3E8FF;">本报告基于MBTI类型生成，仅供团队融入参考，不作为任用或淘汰依据。<br>生成时间：' + new Date().toLocaleString('zh-CN') + '</div>';
+    html += '<button class="print-btn" onclick="window.print()">🖨️ 打印/保存PDF</button></body></html>';
+    var win = window.open('', '_blank');
+    if (!win) { alert('弹窗被浏览器拦截，请允许弹窗后重试'); return; }
+    win.document.write(html);
+    win.document.close();
+  } catch(e) {
+    alert('生成报告时出错：' + e.message);
+    console.error(e);
+  }
+}
+
+render();
+</script>
+</body>
+</html>

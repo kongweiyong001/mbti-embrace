@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI · 拥抱不完美的自己</title>
+<style>
+  :root {
+    --primary: #8B5CF6; --primary-light: #EDE9FE; --accent: #F59E0B; --accent-light: #FEF3C7;
+    --warm: #F472B6; --bg: #FFFBF7; --card: #FFFFFF; --text: #2D2A32;
+    --text-secondary: #6B6570; --border: #F3E8FF;
+    --shadow: 0 8px 32px rgba(139,92,246,0.08);
+    --shadow-lg: 0 20px 60px rgba(139,92,246,0.15);
+    --radius: 24px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh; overflow-x: hidden; }
+  #app { max-width: 1000px; margin: 0 auto; padding: 32px 24px; min-height: 100vh; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(30px) } to { opacity:1; transform:translateY(0) } }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .anim-fade { animation: fadeUp 0.6s ease-out forwards; }
+  .anim-float { animation: float 4s ease-in-out infinite; }
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 40px 36px; margin-bottom: 20px; border: 1px solid var(--border); }
+  .btn { display: inline-block; border: none; padding: 16px 48px; font-size: 16px; border-radius: 16px; cursor: pointer; font-weight: 700; transition: all .3s; background: linear-gradient(135deg, var(--primary), var(--warm)); color: #fff; box-shadow: 0 4px 16px rgba(139,92,246,0.3); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139,92,246,0.4); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn-secondary { background: #fff; color: var(--primary); border: 2px solid var(--border); box-shadow: none; }
+  .btn-secondary:hover { background: var(--primary-light); }
+  .btn-small { padding: 10px 24px; font-size: 14px; border-radius: 12px; }
+  .welcome-wrap { text-align: center; padding: 60px 16px; }
+  .welcome-emoji { font-size: 88px; margin-bottom: 16px; display: inline-block; }
+  .welcome-title { font-size: 40px; font-weight: 800; margin-bottom: 12px; background: linear-gradient(135deg, var(--primary), var(--warm), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .welcome-sub { font-size: 18px; color: var(--text-secondary); margin-bottom: 36px; }
+  .input-wrap { max-width: 400px; margin: 0 auto 24px; text-align: left; }
+  .input-wrap label { display: block; font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+  .input-wrap input { width: 100%; padding: 16px 20px; font-size: 16px; border-radius: 16px; border: 2px solid var(--border); background: #fff; outline: none; transition: all .3s; }
+  .input-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
+  .welcome-note { font-size: 14px; color: var(--text-secondary); max-width: 560px; margin: 0 auto 32px; line-height: 1.8; }
+  .mindset-wrap { text-align: center; padding: 32px 16px; }
+  .mindset-emoji { font-size: 72px; margin-bottom: 20px; display: inline-block; }
+  .mindset-title { font-size: 28px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(135deg, var(--primary), var(--warm)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .mindset-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 28px; }
+  .mindset-body { font-size: 15px; line-height: 2.2; color: var(--text); max-width: 560px; margin: 0 auto 32px; text-align: left; background: linear-gradient(135deg, #FAF5FF, #FFF0F5); border-radius: 20px; padding: 28px 24px; border-left: 4px solid var(--primary); }
+  .mindset-body .hl { background: linear-gradient(180deg, transparent 60%, var(--primary-light) 60%); font-weight: 700; color: var(--primary); padding: 0 3px; border-radius: 3px; }
+  @media (max-width: 768px) {
+    .mindset-emoji { font-size: 56px; }
+    .mindset-title { font-size: 24px; }
+    .mindset-body { padding: 20px 18px; font-size: 14px; line-height: 2; }
+  }
+  .progress-wrap { margin-bottom: 28px; }
+  .progress-track { height: 10px; background: #F3E8FF; border-radius: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 5px; transition: width .5s ease; background: linear-gradient(90deg, var(--primary), var(--warm), var(--accent)); }
+  .progress-text { font-size: 13px; color: var(--text-secondary); margin-top: 10px; text-align: right; }
+  .q-block { margin-bottom: 28px; }
+  .q-num { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 8px; margin-bottom: 10px; }
+  .q-text { font-size: 18px; font-weight: 700; margin-bottom: 16px; line-height: 1.6; }
+  .opts { display: flex; flex-direction: column; gap: 12px; }
+  .opt { display: flex; align-items: center; gap: 14px; padding: 20px 24px; border: 2px solid #F3E8FF; border-radius: 16px; cursor: pointer; transition: all .25s; background: #fff; }
+  .opt:hover { border-color: #D8B4FE; background: #FAF5FF; }
+  .opt.sel { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 3px rgba(139,92,246,0.1); }
+  .opt-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #DDD6FE; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .2s; }
+  .opt.sel .opt-dot { border-color: var(--primary); background: var(--primary); }
+  .opt.sel .opt-dot::after { content: ""; width: 8px; height: 8px; background: #fff; border-radius: 50%; }
+  .opt-txt { font-size: 16px; color: var(--text); }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 36px; }
+  .res-header { text-align: center; padding: 20px 0 10px; }
+  .res-type { font-size: 72px; font-weight: 900; letter-spacing: 6px; background: linear-gradient(135deg, var(--primary), var(--warm)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .res-name { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .res-tagline { font-size: 15px; color: var(--text-secondary); margin-top: 4px; }
+  .dim-card { margin-bottom: 20px; }
+  .dim-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+  .dim-bar-track { height: 32px; background: #F3E8FF; border-radius: 16px; overflow: hidden; position: relative; }
+  .dim-bar-fill { height: 100%; border-radius: 16px; transition: width 1.2s cubic-bezier(.4,0,.2,1); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; font-size: 13px; font-weight: 800; color: #fff; }
+  .dbe { background: linear-gradient(90deg, #F59E0B, #EF4444); }
+  .dsn { background: linear-gradient(90deg, #8B5CF6, #6366F1); }
+  .dtf { background: linear-gradient(90deg, #0EA5E9, #06B6D4); }
+  .djp { background: linear-gradient(90deg, #10B981, #84CC16); }
+  .dim-lbls { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+  .section-title { font-size: 18px; font-weight: 800; margin: 32px 0 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title::before { content: ""; width: 4px; height: 20px; background: linear-gradient(180deg, var(--primary), var(--warm)); border-radius: 2px; }
+  .trait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .trait-box { background: linear-gradient(135deg, #FAF5FF, #FFF0F5); border-radius: 16px; padding: 16px; border-left: 4px solid var(--primary); }
+  .trait-box h5 { font-size: 14px; color: var(--primary); margin-bottom: 6px; font-weight: 700; }
+  .trait-box p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+  .trait-box.wk { border-left-color: var(--accent); }
+  .trait-box.wk h5 { color: var(--accent); }
+  .career-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .career-tag { background: var(--primary-light); color: var(--primary); padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .role-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .role-card { background: #fff; border: 2px solid var(--border); border-radius: 20px; padding: 24px 16px; text-align: center; cursor: pointer; transition: all .3s; }
+  .role-card:hover { border-color: #D8B4FE; transform: translateY(-4px); box-shadow: var(--shadow); }
+  .role-card .emoji { font-size: 36px; margin-bottom: 10px; display: block; }
+  .role-card .name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .insight-card { background: #fff; border: 2px solid var(--border); border-radius: 20px; padding: 24px 16px; text-align: center; cursor: pointer; transition: all .3s; position: relative; overflow: hidden; }
+  .insight-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .insight-card .icon-wrap { width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 14px; }
+  .insight-card .func-code { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .insight-card .func-name { font-size: 14px; color: var(--text-secondary); margin-bottom: 10px; }
+  .insight-card .func-tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 10px; }
+  .insight-card.locked { opacity: 0.85; filter: grayscale(0.25); transition: all 0.4s; }
+  .insight-card.locked:hover { opacity: 1; filter: grayscale(0); transform: translateY(-4px); box-shadow: var(--shadow); }
+  .insight-card.locked .lock-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(237,233,254,0.85)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; backdrop-filter: blur(3px); border-radius: 20px; cursor: pointer; }
+  .insight-card.locked .lock-overlay .lock-icon { font-size: 40px; animation: pulseScale 2s ease-in-out infinite; display: block; margin-bottom: 4px; }
+  .insight-card.locked .lock-overlay .unlock-btn { background: linear-gradient(135deg, var(--primary), var(--warm)); color: #fff; padding: 12px 28px; border-radius: 24px; font-size: 15px; font-weight: 700; box-shadow: 0 4px 20px rgba(139,92,246,0.35); animation: pulseScale 2s ease-in-out infinite; cursor: pointer; display: inline-block; }
+  .insight-card.locked .lock-overlay .unlock-hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  @keyframes pulseScale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .modal-bg { position: fixed; inset: 0; background: rgba(45,42,50,0.5); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 40px; }
+  .modal-bg.show { display: flex; }
+  .modal-box { background: #fff; border-radius: 28px; width: 100%; max-width: 720px; max-height: 85vh; overflow-y: auto; padding: 44px; box-shadow: var(--shadow-lg); animation: fadeUp 0.3s ease; }
+  .modal-close { text-align: center; margin-top: 28px; }
+  .tip-item { background: linear-gradient(135deg, #FAF5FF, #FFF0F5); border-radius: 16px; padding: 18px; margin-bottom: 14px; border-left: 4px solid var(--primary); }
+  .tip-item .tip-num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--warm)); color: #fff; font-size: 12px; font-weight: 800; margin-right: 8px; }
+  .tip-item .tip-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .tip-item .tip-body { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+  .center { text-align: center; } .mt-8 { margin-top: 32px; } .mt-4 { margin-top: 16px; } .mb-4 { margin-bottom: 16px; }
+  .axis-section-title { font-size: 18px; font-weight: 800; margin: 32px 0 20px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .axis-section-title::before { content: ''; width: 4px; height: 20px; background: linear-gradient(180deg, var(--primary), var(--warm)); border-radius: 2px; }
+  .axis-clarity-legend { display: flex; justify-content: center; gap: 4px; margin-bottom: 16px; font-size: 11px; color: var(--text-secondary); flex-wrap: wrap; }
+  .axis-clarity-legend span { padding: 2px 6px; border-radius: 4px; }
+  .axis-card { margin-bottom: 20px; }
+  .axis-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px; }
+  .axis-side { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .axis-side.right { flex-direction: row-reverse; }
+  .axis-badge { width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; }
+  .axis-badge.ei { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .axis-badge.sn { background: linear-gradient(135deg, #8B5CF6, #6366F1); }
+  .axis-badge.tf { background: linear-gradient(135deg, #0EA5E9, #06B6D4); }
+  .axis-badge.jp { background: linear-gradient(135deg, #10B981, #84CC16); }
+  .axis-body { position: relative; }
+  .axis-track { height: 44px; border-radius: 10px; position: relative; overflow: hidden; background: linear-gradient(90deg, #EDE9FE 0%, #DDD6FE 20%, #C4B5FD 40%, #F3E8FF 40%, #F3E8FF 60%, #C4B5FD 60%, #DDD6FE 80%, #EDE9FE 100%); }
+  .axis-center-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(107,101,112,0.25); z-index: 2; }
+  .axis-grid-lines { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; z-index: 1; }
+  .axis-grid-line { flex: 1; border-right: 1px dashed rgba(139,92,246,0.18); }
+  .axis-grid-line:last-child { border-right: none; }
+  .axis-dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--warm)); border: 3px solid #fff; box-shadow: 0 2px 10px rgba(139,92,246,0.45); z-index: 5; transition: left 1.2s cubic-bezier(.4,0,.2,1); }
+  .axis-line { position: absolute; top: 50%; height: 3px; background: linear-gradient(90deg, var(--primary), var(--warm)); z-index: 4; transition: all 1.2s cubic-bezier(.4,0,.2,1); }
+  .axis-footer { display: flex; justify-content: space-between; margin-top: 6px; padding: 0 2px; font-size: 10px; color: var(--text-secondary); }
+  .axis-footer span { width: 24px; text-align: center; }
+  .axis-clarity-text { text-align: center; font-size: 13px; font-weight: 600; color: var(--primary); margin-top: 6px; }
+  @media (max-width: 600px) {
+    .welcome-title { font-size: 24px; } .res-type { font-size: 42px; }
+    .trait-grid, .role-grid { grid-template-columns: 1fr; }
+    .insight-grid { grid-template-columns: 1fr; }
+    .modal-box { padding: 24px 20px; border-radius: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal-bg" onclick="if(event.target===this)closeModal()"><div id="modal-inner" class="modal-box"></div></div>
+<script src="mbti-onboard-data.js"></script>
+<script src="mbti-onboard-data.js"></script>
+<script>
+const MBTI_PROFILE = {
+  'INFJ': { name: '提倡者', theme: 'from-violet-500 to-fuchsia-500', accent: '#8B5CF6', emoji: '🔮', archetype: '神秘导师', tagline: '用直觉洞察未来，以共情连接人心', strengths: ['深度洞察他人动机与需求','对未来趋势有前瞻性的预见','坚定的理想主义与价值观','善于一对一的深度沟通与辅导'], weaknesses: ['过度理想化导致失望','容易因共情而情绪耗竭','内心丰富却难以被他人理解','对批评过于敏感'], careers: ['心理咨询师','组织发展顾问','内容创作者','HR战略伙伴','社会企业家'] },
+  'INFP': { name: '调停者', theme: 'from-pink-400 to-rose-400', accent: '#EC4899', emoji: '🦋', archetype: '理想诗人', tagline: '守护内心的理想国，以真诚与创造表达自我', strengths: ['对个体价值的深度尊重与捍卫','丰富的内心世界与创造力','对语言、文字、艺术有天然敏感','在混乱中保持核心价值观的稳定'], weaknesses: ['过度内省导致行动力不足','对冲突的回避可能延误决策','容易陷入情绪漩涡难以自拔','现实执行与理想差距带来的失落'], careers: ['作家/编辑','心理咨询师','品牌策划','用户体验设计师','公益项目专员'] },
+  'ENFJ': { name: '主人公', theme: 'from-amber-400 to-orange-500', accent: '#F59E0B', emoji: '☀️', archetype: '魅力领袖', tagline: '点燃他人潜能，用影响力推动集体成长', strengths: ['天生的感染力和号召气质','敏锐感知群体情绪并引导方向','善于建立信任与凝聚力','将个人愿景转化为团队共同目标'], weaknesses: ['过度关注他人而忽视自我需求','被他人情绪过度卷入','难以接受「不是所有人都喜欢我」','对冲突和负面反馈敏感'], careers: ['企业培训师','HR总监','销售总监','创业者','教育管理者'] },
+  'ENFP': { name: '竞选者', theme: 'from-yellow-400 to-sky-400', accent: '#0EA5E9', emoji: '🌈', archetype: '快乐灵感', tagline: '追逐无限可能，用热情感染每一个灵魂', strengths: ['对新事物保持孩童般的好奇心','出色的创意联想与跨界整合能力','极强的社交破冰与氛围营造力','在变化中快速找到兴奋点'], weaknesses: ['注意力容易在不同项目间跳跃','对细节和收尾工作缺乏耐心','过度乐观可能低估执行难度','难以长期坚持单一方向'], careers: ['产品经理','市场策划','创业者','记者/内容创作者','培训师/主持人'] },
+  'INTJ': { name: '建筑师', theme: 'from-indigo-600 to-purple-700', accent: '#4F46E5', emoji: '♟️', archetype: '战略军师', tagline: '以战略远见构建系统，用独立思维重塑规则', strengths: ['对复杂系统的全局架构能力','独立且深度的战略思考','高效的目标拆解与执行规划','对知识有近乎贪婪的求知欲'], weaknesses: ['情感表达和社交互动偏弱','对效率低下者缺乏耐心','过度自信可能导致忽视细节','容易陷入「分析瘫痪」'], careers: ['战略顾问','数据科学家','产品经理','投资分析师','系统架构师'] },
+  'INTP': { name: '逻辑学家', theme: 'from-slate-500 to-teal-500', accent: '#14B8A6', emoji: '🧩', archetype: '真理求索', tagline: '在抽象世界中探索真理，用逻辑解构复杂', strengths: ['对底层原理和逻辑的敏锐拆解','不受权威束缚的独立思考','跨学科知识迁移与连接能力','在混沌中发现隐藏规律'], weaknesses: ['社交互动和人情世故偏弱','从思考到行动之间存在鸿沟','过度追求「完美方案」导致拖延','对日常行政事务极度不耐'], careers: ['研究员','软件工程师','数据分析师','战略分析师','系统架构师'] },
+  'ENTJ': { name: '指挥官', theme: 'from-red-500 to-amber-500', accent: '#EF4444', emoji: '👑', archetype: '统帅将军', tagline: '以目标驱动团队，用效率征服每一个挑战', strengths: ['强大的目标导向和结果驱动力','卓越的系统化组织与资源调配','快速决断与承担责任的魄力','将愿景转化为可执行路线图'], weaknesses: ['强势风格可能压抑团队声音','对情感需求的感知和回应不足','容错率低，对他人错误不耐','工作狂倾向导致生活失衡'], careers: ['CEO/高管','管理咨询','投资银行','律师','大型项目经理'] },
+  'ENTP': { name: '辩论家', theme: 'from-purple-500 to-lime-500', accent: '#A855F7', emoji: '⚡', archetype: '创新魔童', tagline: '用好奇心拆解世界，以创新思维打破常规', strengths: ['敏捷的辩证思维与反常识视角','在限制中发现突破口的创新能力','出色的说服与谈判技巧','对未知领域快速学习和适应'], weaknesses: ['兴趣转移快，难以深耕一个领域','享受辩论过程胜过执行结果','对重复性流程和规则感到窒息','可能因挑战权威而树敌'], careers: ['创业者','战略咨询','律师/法务','产品经理','创意总监'] },
+  'ISFP': { name: '探险家', theme: 'from-fuchsia-400 to-pink-300', accent: '#D946EF', emoji: '🎨', archetype: '艺术精灵', tagline: '用感官捕捉美，以行动表达真实的自我', strengths: ['对色彩、质感、氛围的敏锐感知','通过行动而非言语表达关怀','在压力下保持灵活与适应','忠于内心价值观的宁静力量'], weaknesses: ['难以用语言表达深层感受','对长期规划缺乏兴趣和方法','回避冲突可能导致问题积压','容易受外界评价影响情绪'], careers: ['平面/空间设计师','摄影师','护士/护理','厨师/烘焙师','艺术治疗师'] },
+  'ISTP': { name: '鉴赏家', theme: 'from-zinc-500 to-orange-500', accent: '#F97316', emoji: '🛠️', archetype: '工匠黑客', tagline: '用逻辑分析现实，以动手能力解决难题', strengths: ['冷静拆解复杂技术问题的能力','出色的手眼协调与实操技巧','危机时刻的镇定与快速反应','对工具和系统的深度理解'], weaknesses: ['情感交流和长期关系维护偏弱','对理论讨论缺乏耐心','冲动行事可能导致后续问题','承诺恐惧，不喜欢被约束'], careers: ['软件工程师','机械/电子工程师','法医/侦探','飞行员','网络安全专家'] },
+  'ESFP': { name: '表演者', theme: 'from-rose-500 to-yellow-400', accent: '#F43F5E', emoji: '🎭', archetype: '舞台明星', tagline: '活在当下，用热情与魅力点亮每一刻', strengths: ['即刻点燃氛围的感染力','对当下情境的敏锐捕捉与响应','极强的社交连接和人际网络','乐观精神在团队中如阳光般存在'], weaknesses: ['对深度思考和长远规划缺乏耐心','逃避不愉快的对话和冲突','冲动决策可能带来后续麻烦','难以独处，需要外界刺激'], careers: ['销售代表','主持人/主播','演员/艺人','活动策划','公关专员'] },
+  'ESTP': { name: '企业家', theme: 'from-red-600 to-stone-800', accent: '#DC2626', emoji: '🏎️', archetype: '冒险猎手', tagline: '以行动抓住机会，用直觉和胆量开辟道路', strengths: ['在混沌中识别即时机会的眼光','强大的现场应变和谈判能力','说服力和行动力并存的推进风格','对风险有天然的承受力和掌控感'], weaknesses: ['对长期后果的评估不足','容易因寻求刺激而过度冒险','对规则和他人的耐心有限','情绪冲动时的决策质量下降'], careers: ['销售总监','创业者','投资交易员','急救医生','体育教练'] },
+  'ISFJ': { name: '守卫者', theme: 'from-sky-300 to-blue-400', accent: '#3B82F6', emoji: '🛡️', archetype: '温暖守护者', tagline: '以细节守护温暖，用可靠成为他人的后盾', strengths: ['对他人需求的细腻观察和默默满足','极强的责任感和交付可靠性','维护传统与稳定的价值感','在细节中传递关怀的执行力'], weaknesses: ['过度牺牲自我需求','对变化和新方法的适应性偏弱','难以拒绝他人的请求','内心委屈积累后的突然爆发'], careers: ['护士/护理','行政主管','会计师','社会工作者','小学教师'] },
+  'ISTJ': { name: '检查者', theme: 'from-blue-800 to-gray-500', accent: '#1E40AF', emoji: '📋', archetype: '可靠管家', tagline: '以秩序构建信任，用严谨守护每一份承诺', strengths: ['对流程和标准的极致执行力','数据驱动的客观判断','言出必行的可靠信誉','在细节中发现风险的能力'], weaknesses: ['对变化的天然抵触和焦虑','情感表达和人际灵活性不足','过度依赖过往经验而错过新机会','对自己和他人的容错率过低'], careers: ['审计师','律师','军官/警察','项目经理','质量控制工程师'] },
+  'ESFJ': { name: '执政官', theme: 'from-pink-400 to-yellow-300', accent: '#FB7185', emoji: '🌸', archetype: '社交女王', tagline: '以关怀凝聚人心，用热情营造归属的港湾', strengths: ['营造和谐氛围与归属感的本能','出色的组织协调和落地执行','对群体规范和礼仪的天然敏感','在人际网络中建立信任的才能'], weaknesses: ['过度在意他人评价和认可','回避冲突导致问题被掩盖','独处时容易感到焦虑和空虚','难以做出「让某人不开心」的决定'], careers: ['HR经理','客户经理','教师','护士','社区运营'] },
+  'ESTJ': { name: '总经理', theme: 'from-red-700 to-blue-800', accent: '#B91C1C', emoji: '⚖️', archetype: '效率总管', tagline: '以规则驱动效率，用领导力实现可量化的成果', strengths: ['强大的组织与流程标准化能力','对目标和结果的清晰聚焦','在压力下保持冷静和决断','建立可预期、可复制的成功模式'], weaknesses: ['对情感需求和灰色地带缺乏耐心','过度控制倾向抑制团队创造力','对「非标准」路径的不信任','在快速变化环境中适应性不足'], careers: ['运营总监','项目经理','法官','军官','供应链管理者'] }
+};
+
+const FUNCTION_DEF = {
+  'Ni': { name: '内倾直觉', tag: '洞察', desc: '洞察事物本质与长期趋势，擅长抽象联想与战略预见。', icon: '🔮', color: 'bg-violet-100 text-violet-700', border: 'border-violet-200' },
+  'Ne': { name: '外倾直觉', tag: '灵感', desc: '发现可能性与新颖联系，擅长头脑风暴与跨界创新。', icon: '💡', color: 'bg-amber-100 text-amber-700', border: 'border-amber-200' },
+  'Si': { name: '内倾感觉', tag: '沉淀', desc: '依赖经验与细节记忆，擅长流程规范与风险预防。', icon: '📜', color: 'bg-emerald-100 text-emerald-700', border: 'border-emerald-200' },
+  'Se': { name: '外倾感觉', tag: '行动', desc: '关注当下现实与感官体验，擅长即时应变与实战操作。', icon: '🏎️', color: 'bg-orange-100 text-orange-700', border: 'border-orange-200' },
+  'Ti': { name: '内倾思维', tag: '求真', desc: '构建内在逻辑体系，擅长深度分析与独立判断。', icon: '⚙️', color: 'bg-cyan-100 text-cyan-700', border: 'border-cyan-200' },
+  'Te': { name: '外倾思维', tag: '效率', desc: '关注客观结果与系统效率，擅长目标拆解与资源整合。', icon: '📊', color: 'bg-blue-100 text-blue-700', border: 'border-blue-200' },
+  'Fi': { name: '内倾情感', tag: '本真', desc: '忠于个人价值观，擅长共情深层需求与真诚连接。', icon: '💎', color: 'bg-rose-100 text-rose-700', border: 'border-rose-200' },
+  'Fe': { name: '外倾情感', tag: '共情', desc: '感知并协调群体情绪，擅长建立信任与氛围营造。', icon: '🤝', color: 'bg-pink-100 text-pink-700', border: 'border-pink-200' }
+};
+
+const MBTI_MAP = {
+  'INFJ': ['Ni','Fe','Ti'], 'INFP': ['Fi','Ne','Si'], 'ENFJ': ['Fe','Ni','Se'], 'ENFP': ['Ne','Fi','Te'],
+  'INTJ': ['Ni','Te','Fi'], 'INTP': ['Ti','Ne','Si'], 'ENTJ': ['Te','Ni','Se'], 'ENTP': ['Ne','Ti','Fe'],
+  'ISFP': ['Fi','Se','Ni'], 'ISTP': ['Ti','Se','Ni'], 'ESFP': ['Se','Fi','Te'], 'ESTP': ['Se','Ti','Fe'],
+  'ISFJ': ['Si','Fe','Ti'], 'ISTJ': ['Si','Te','Fi'], 'ESFJ': ['Fe','Si','Ne'], 'ESTJ': ['Te','Si','Ne']
+};
+
+const ROLES = ['团队Leader', '高管', '导师', '讲师', '面试官', 'HRBP', 'SSC', '企业文化', '以上都没有我的角色'];
+
+function getRoleIcon(role) {
+  const map = { '团队Leader':'🎯','高管':'👔','导师':'🌱','讲师':'🎤','面试官':'🎧','HRBP':'🤝','SSC':'⚙️','企业文化':'🎨','以上都没有我的角色':'🌐' };
+  return map[role] || '💼';
+}
+
+const SCENE_TIPS = {
+  'Fe': {
+    '团队Leader': [
+      { title: '晨会后「顺路关心」', content: '周一晨会上你注意到小李连续三次没发言，会后别发消息，直接走到他工位旁递杯咖啡：「你今天看起来有点累，是项目卡住了还是家里有事儿？」Fe的价值不在正式的1:1，而在这种「顺路」的即时关心——它让团队感到「我被看见了」，而不是「我被管理了」。' },
+      { title: '冲突现场的「翻译官」', content: '当两个下属因方案分歧吵起来时，先拉他们到茶水间（换个空间能降低对抗感），分别问：「你刚才最生气的那句话是什么？」然后当着两人的面翻译：「A的意思是担心进度，B的意思是担心质量，你们其实都在为项目好。」Fe的魔力在于把情绪对立翻译成共同目标。' },
+      { title: '批评时的「未来式」话术', content: '下属周报数据出错了，别在群里@他。私下说：「你上周的客户分析思路很清晰，如果数据源再核对一遍，这个月的汇报会更有说服力。下周五前改完，有问题随时找我。」Fe的批评不是否定过去，而是给一个有信任感的未来——「我相信你能做好」比「你这次做错了」有力十倍。' }
+    ],
+    '高管': [
+      { title: '变革前的「情绪通气会」', content: '宣布组织架构调整前，先召集各部门负责人开一场「不讨论方案、只谈感受」的会。让每个人先说「我最担心的是什么」，你只用「我理解」回应，不做辩解。等情绪泄完了再讲方案。Fe型高管明白：员工要先感到被理解，才会接受改变，逻辑永远跑在情绪后面。' },
+      { title: '利益相关者的「情绪地图」', content: '做重大决策前，在白板上列出所有受影响的人：一线员工、中层、客户、投资人…预判每个人收到消息后的第一反应（恐惧？愤怒？失落？），为每个群体定制沟通话术。Fe的决策不是算出来的最优解，而是让各方都觉得「我的感受被考虑到了」的共识。' },
+      { title: '全员会上的「我们」叙事', content: '季度复盘会上，用80%时间讲团队故事而非个人业绩。说「我们这个季度一起扛过了…」「我记得XX团队在凌晨三点还在…」。Fe型高管的讲话让人记住的不是数字，而是「我的努力被老板看见了」。员工为「我们」奋斗的动力，远大于为「你」奋斗。' }
+    ],
+    '导师': [
+      { title: '辅导开场「5分钟生活雷达」', content: '每次辅导开始，先关掉电脑、手机扣在桌上，问：「这周工作之外，有什么开心或烦心的事儿？」等对方说完再进入正题。Fe的辅导不是「解决问题」，而是先建立「你在我面前可以脆弱」的安全感。没有这个前提，学员只会说你想听的。' },
+      { title: '把「还不错」变成「具体看见」', content: '别只说「你最近表现不错」。换成「我注意到你上周在跨部门会议上主动帮销售同事解释了技术方案，这个举动让合作顺畅了很多。」Fe的正向反馈越具体，学员越知道「我的哪一点被认可了」，这种确认感是成长最底层的心理燃料。' },
+      { title: '群体辅导中的「轮流高光」机制', content: '如果你同时带3-5个学员，建立「每周一人分享本周突破」的固定环节，并在分享后当众给一句具体反馈。Fe能敏锐感知到谁需要被看见——那个总是坐在角落不怎么说话的学员，可能就是最需要这束光的人。' }
+    ],
+    '讲师': [
+      { title: '开场「共振式破冰」', content: '别用「大家好我是XX」开场。试试：「在座有多少人和我一样，周一早上打开邮箱先深呼吸三次？」等笑声起来后再讲正课。Fe的课堂从第一句话就要让学员感到「这个老师懂我」，而不是「又来一个念PPT的」。' },
+      { title: '课堂「能量温度计」', content: '讲到第20分钟，放下激光笔，扫视全场：「我看到后排几位同学开始看手机了，说明我需要换个姿势了。接下来我们用5分钟分组讨论刚才的案例。」Fe的讲师不追求讲完内容，而追求「这个时刻，学员还能吸收吗？」——课堂节奏比课件完整更重要。' },
+      { title: '结尾「情感收束」', content: '课程最后10分钟，让每个人用一句话分享「今天最大的一个收获」，你逐个回应（哪怕只有一句「这个角度很好」）。Fe的课让人记住的往往不是知识点，而是「那节课上，老师认真听我说话了」——这种被倾听的体验，比任何金句都更持久。' }
+    ],
+    '面试官': [
+      { title: '候场区的「定心丸」', content: '候选人进面试间前，亲自到前台迎一下：「路上顺利吗？洗手间在这边，水在桌上，我们大概聊30分钟，不用紧张。」Fe的面试官知道：候选人此刻的肾上腺素可能比你高十倍。你先让他「松下来」，他才能展示真实的自己——你也能看到真实的他。' },
+      { title: '用「冲突情境」探测共情力', content: '别只问「你如何处理冲突」。换成：「假设你和同事对客户方案有严重分歧，他已经把邮件抄送给了总监，你会在回复邮件的前三句写什么？」Fe能识别出「表演型高情商」和「真实型共情力」——前者回答的是套路，后者回答的是「那个人此刻的感受」。' },
+      { title: '文化适配的「微表情读心」', content: '面试中分享一个团队的真实挑战（如「我们有时需要周末紧急支持」），观察候选人的第一反应——是眼神闪烁、身体后倾，还是微微点头、追问细节？Fe的直觉能捕捉到对方是否真心认同，而非只是在表演「我很适合」。面试结束后给这个直觉一个评分，作为参考。' }
+    ],
+    'HRBP': [
+      { title: '绩效面谈的「先情绪后事情」', content: '坐下来先别开电脑。前5分钟只问：「最近这几个月，哪一刻让你最有成就感？哪一刻让你最想辞职？」等对方说完，再问业绩数字。Fe的HRBP明白：员工带着情绪进会议室，你说什么他都听不进去。先清空情绪，再谈KPI。' },
+      { title: '茶水间的「组织温度计」', content: '每周至少两次，不带笔记本、不约会议室，在午餐或下午茶时间「偶遇」员工，聊聊「最近团队氛围怎么样？有没有什么事让你特别开心或特别烦？」。Fe是HRBP最隐蔽也最精准的武器——员工在茶水间说真话的概率，是正式访谈的10倍。' },
+      { title: '冲突调解的「感受翻译」', content: '两个员工吵架了，别急着判断对错。分别问：「他做的哪件事让你最难受？」然后当着两人的面说：「A最难受的是感到被忽视了，B最难受的是感到被否定了。你们需要的东西其实不一样。」Fe的调解不是讲道理，而是帮彼此「听到对方的难受」。' }
+    ],
+    'SSC': [
+      { title: '咨询电话的「多问一句」', content: '员工来电问社保转移流程，说完标准答案后加一句：「您是要回老家还是去新城市发展？如果去新城市，我帮您查查那边的接收政策。」Fe的SSC不是机器人——那个「多余的问题」让员工感到「电话那头是活人，不是系统」。' },
+      { title: '高频用户的「主动雷达」', content: '每月拉出系统数据：谁这个月咨询了3次以上？谁反复提交过同一类报销？主动联系：「我注意到您最近几次都在咨询XX，是不是流程哪里不清楚？我花10分钟跟您过一遍。」Fe让SSC从「柜台」变成「港湾」——员工记住的不是效率，是「他们注意到我了」。' },
+      { title: '通知文案的「人情味手术」', content: '把「根据公司规定，自即日起…」改成「感谢大家一直以来的理解，这次调整是因为…给大家带来的影响我们深感抱歉，如有困难请随时联系我们」。Fe的文字温度在于：员工读完后感到「被尊重了」，而不是「被通知了」。' }
+    ],
+    '企业文化': [
+      { title: '入职「仪式感」设计', content: '新人第一天，工位上放一张直属上级手写的欢迎卡（不是打印的）、一本印着ta名字的笔记本、一杯写着「欢迎加入」的咖啡。Fe的文化官知道：员工对公司的「情感账户」从第一天就开始存钱了——这些细节比入职培训更能定义「这家公司值得我留下」。' },
+      { title: '「平凡英雄」故事挖掘', content: '别只拍领导讲话。去仓库拍凌晨三点还在盘货的同事，去客服中心录下耐心解决客户问题的录音，把这些做成短视频在内网播放。Fe擅长在平凡中发现闪光——当员工看到自己的故事被传播，文化就从口号变成了身份认同。' },
+      { title: '跨部门「兴趣联结」计划', content: '发起「周五羽毛球局」「烘焙兴趣小组」「亲子露营日」，让不同部门的人在非工作场景相遇。Fe的底层逻辑是「人对了，事就对了」——文化官不是活动的组织者，而是「让对的人相遇」的红娘。当销售和技术因为一场球成为朋友，跨部门协作的摩擦自然减少。' }
+    ]
+  },
+  'Fi': {
+    '团队Leader': [
+      { title: '「原则墙」——让价值观可见', content: '在团队办公区挂一块白板，写上你们团队的3条工作原则（如「诚实>圆滑」「质量>速度」「允许试错，但不允许隐瞒」）。每次做灰色地带决策时，指着白板问：「这个决定符合哪条原则？」Fi型Leader不追求每个人都喜欢自己，但追求团队有「骨气」——一致的价值观比一致的意见更重要。' },
+      { title: '月度「真相对话」', content: '每月最后一个周五下午，关掉投影仪，关掉电脑，围坐在一起，每个人说一件「这个月我最骄傲的事」和「我最想改变的事」，包括你自己。Fi的真诚会传染——当你先说「我这周对一个客户的承诺没兑现，我很自责」，团队成员也会放下防备，暴露真实的卡点。' },
+      { title: '灰色地带的「原则标尺」', content: '下属问「这个数据能不能微调一下，让汇报更好看？」别直接说行或不行。问：「如果我们这样做，三个月后客户发现了，我们还能坦然面对吗？」Fi的决策不只看结果，更看「这件事做完后，我晚上能不能睡得着」。长期而言，这种一致性是团队信任最坚固的基石。' }
+    ],
+    '高管': [
+      { title: '战略会上的「意义锚点」', content: '每季度战略会开场，用10分钟不讲数字，讲「我们为什么要做这件事？它解决了谁的什么问题？如果没有我们，这个世界会少什么？」Fi型高管知道：员工在凌晨加班时撑住他们的不是KPI，而是「这件事值得」。使命驱动不是虚的，它是疲劳的解药。' },
+      { title: '业绩与价值观冲突时的「守夜人」', content: '当销售总监说「这个月再不签单就要裁人，能不能先承诺一个我们做不到的功能？」Fi型高管要做那个说「不」的人。一次妥协的代价不是短期业绩，而是「原来我们的价值观只是说说而已」——这个信念一旦崩塌，重建需要十年。Fi是组织良心的最后防线。' },
+      { title: '人才安排中的「热爱探测」', content: '在关键岗位任命时，除了看能力和业绩，加一个问题：「如果钱不是问题，他/她周末会自发做这件事吗？」Fi相信，真正的长期产出来自「热爱」而非「压力」。一个热爱产品的工程师，和一个只把它当工作的工程师，三年后的差距是指数级的。' }
+    ],
+    '导师': [
+      { title: '辅导前的「动机考古」', content: '第一次辅导不用模板，花20分钟只问一个问题：「你来做这份工作，除了钱，内心深处真正想要获得什么？（比如被认可、有影响力、证明自己、帮助别人…）」等对方说出真实答案，再定制辅导计划。Fi的辅导从「你是谁」开始，而不是从「你该学什么」开始。' },
+      { title: '低谷期的「在场陪伴」', content: '学员连续两周状态低迷，别急着给书单或行动计划。说：「我看得出来你很难受。不用急着好起来，我在这里，你想聊就聊，不想聊我们就静静坐一会儿。」Fi的陪伴本身就有治愈力——在职场里，「允许你脆弱」比「教你如何坚强」更稀缺。' },
+      { title: '把「缺点」翻译成「天赋」', content: '学员说「我太敏感了，总是想太多」，你回应：「你的敏感让你能捕捉到别人忽略的细节，这是产品经理最稀缺的能力。我们要做的不是消灭敏感，而是给它找一个能发挥价值的战场。」Fi的核心能力是帮学员看见「我的特质不是bug，是还没找到合适场景的特色」。' }
+    ],
+    '讲师': [
+      { title: '课前「个人故事」开场', content: '不讲别人的成功案例，讲你自己在这个领域摔过的跤、流过的泪。比如「三年前我做这个项目时，因为忽略了XX，导致团队通宵返工。那件事教会我…」。Fi型讲师的课有一种「我在跟你掏心窝子」的真诚——学员听完后记住的不是知识，而是「原来大佬也经历过这些，那我也可以」。' },
+      { title: '知识中的「价值观彩蛋」', content: '在讲专业技能时，自然植入你的工作哲学。比如讲数据分析时说：「我选择用这个方法，是因为我相信「诚实的数据比漂亮的结论更有长期价值」。」Fi的课让学员带走的不只是工具，还有一套「这个人为什么这么做」的思考方式——这是比技能更持久的传承。' },
+      { title: '课后的「一句话观察」', content: '课程结束后，给每位学员发一条私信（哪怕只有一句话）：「你今天提问时提到的那个案例，让我想到…」「我注意到你在小组讨论时一直在倾听，这个特质很珍贵。」Fi让学员觉得「这个老师真的看见了我」——在群体培训中，这种被单独看见的体验，会让学员记住你很多年。' }
+    ],
+    '面试官': [
+      { title: '「压力情境」探测价值观底线', content: '设计一个问题：「如果你的直属上级让你在客户面前夸大产品功能，你会怎么处理？」观察候选人的第一反应——是犹豫、妥协，还是清晰地说「我会向上级表达我的顾虑」？Fi能识别出「表演型服从」和「原则型坚持」——前者简历光鲜但经不起压力，后者可能不完美但值得长期培养。' },
+      { title: '三层「为什么」追问', content: '候选人说出离职原因后，继续追问三层：「为什么会因为这个离职？」→「那个具体是什么让你最不舒服？」→「如果重来一次，你会怎么做？」Fi的追问像剥洋葱，第三层通常能看到候选人最真实的价值观和处事方式——而不是准备好的标准答案。' },
+      { title: '「违和感」直觉记录', content: '面试结束后，先不写评分，给自己30秒静默，感受「这个人给我的整体感觉是什么？有没有哪里让我感觉「不太对」？」Fi对「违和感」极其敏感——可能是眼神与话语不一致，可能是身体语言和答案的矛盾。记录这个直觉，在背景调查时重点验证。' }
+    ],
+    'HRBP': [
+      { title: '管理层会议的「员工代言人」', content: '当业务Leader说「这个团队效率太低，加人也没用」时，Fi型HRBP敢说：「我上周在这个团队待了两天，真实情况是三个人在干五个人的活，他们已经三个月没正常下班了。问题不是态度，是资源配置。」Fi的数据可能无法量化，但它是组织最稀缺的良心——没有它，决策就会脱离人的真实处境。' },
+      { title: '「感受公平」维护', content: '晋升名单公布后，主动找没晋升的员工聊：「我知道这个结果可能让你失望。评选的标准是…你目前在…方面还有提升空间。我陪你一起看看下一步怎么走。」Fi不追求「程序正义」的表面合规，而追求「感受正义」——员工即使没得到，也要感到「规则是透明的，我被尊重了」。' },
+      { title: '「个性化认可」档案', content: '记录每位员工的认可偏好：A喜欢当众表扬，B觉得尴尬需要私下邮件，C最在意的是直属上级的认可而非HR的。下次发奖时，用对方需要的方式表达。Fi的关怀不是统一标准，而是「我花了心思去了解你这个人」。这种被「量身定制」的感觉，是留人最有效的方式。' }
+    ],
+    'SSC': [
+      { title: '制度设计的「用户体感」测试', content: '新报销流程上线前，你自己走一遍：从打开系统到提交成功需要几步？哪里卡顿？哪里让人想骂人？Fi能从使用者的视角发现冰冷条款——「如果我是那个员工，这个流程会让我有什么感受？」这是SSC最该问的问题，却也是最少人问的。' },
+      { title: '弱势群体的「隐形绿灯」', content: '在标准流程之外，为特殊人群开辟通道：孕期员工需要站立办公位、异地员工需要线上办理通道、新入职毕业生需要人工引导。Fi的SSC不是「一视同仁」的冷漠执行者，而是「看见差异」的灵活服务者——那个额外的5分钟，可能改变一个人对公司的印象。' },
+      { title: '政策调整时的「先解释，后规则」', content: '写政策变更通知时，第一段先讲「为什么不得不调整」（如市场变化、合规要求），第二段再讲具体规则。Fi的文字逻辑是：员工需要先感到「被理解」，才能接受「被约束」。一个冷冰冰的「即日起执行」只会激起抵触，而一个「我们知道这会带来不便，但…」会减少80%的抱怨。' }
+    ],
+    '企业文化': [
+      { title: '「反英雄」真实故事', content: '拒绝编造「完美奋斗者」的故事。去一线采集「真实的挣扎与成长」：那个连续加班三个月的项目组、那个从失败中爬起来的创业者、那个默默照顾生病同事的团队。Fi对虚假有天然的排斥——真实的故事有毛边、有眼泪、有犹豫，但正是这些不完美让人感同身受。' },
+      { title: '价值观的「行为翻译器」', content: '把「客户第一」翻译成「会议中优先讨论客户反馈，而非内部KPI」；把「诚信」翻译成「数据汇报时主动标注置信区间和局限性」。Fi擅长把抽象理念变成具体活法——文化不是墙上的标语，而是每天做决策时那句「我们这样做，是因为…」。' },
+      { title: '「反形式主义」纠察', content: '当团建变成「必须参加的拍照活动」、当价值观宣讲变成「背诵考核」时，Fi要第一个站出来喊停。文化的最高境界是「不做作」——让每个人自在地做自己，而不是演一个「符合文化」的人设。Fi型文化官守护的，是文化背后的「真」。' }
+    ]
+  },
+  'Te': {
+    '团队Leader': [
+      { title: '周一「目标拆解」站会', content: '每周一上午，用15分钟把本周目标拆到每个人：「本周团队目标是上线XX功能，小王负责接口联调（周三前完成），小李负责UI走查（周四前完成），周五上午10点我们一起验收。」Te的Leader让每个人清楚「我现在做的事如何贡献大局」——模糊的目标是最大的效率杀手。' },
+      { title: '周报「红黄绿灯」看板', content: '让团队每周五下班前更新一个简单看板：绿色=按计划推进，黄色=有风险需支援，红色=已阻塞需决策。周一晨会只看黄色和红色项。Te的管理不是 micromanage，而是建立一个「问题自动浮出水面」的系统——团队自运转，你只需要在关键节点介入。' },
+      { title: '季度「流程瘦身」手术', content: '每季度末，团队围坐在一起问：「过去三个月，哪些流程步骤纯属浪费时间？」比如「这个审批需要3个人签字，能不能改成1人+系统留痕？」砍掉一个无效会议（按10人×1小时×时薪计算），就是在为公司省钱。Te型Leader的成就感来自「团队跑得快还不累」。' }
+    ],
+    '高管': [
+      { title: '战略「翻译」为季度里程碑', content: '年度战略会后，产出一张「三年路线图→一年里程碑→季度重点项目」的表格，每个项目标注负责人、交付物、验收标准。Te强的高管不画饼——让每个中层都清楚「下个季度我的核心任务是什么」。战略的价值在于被执行，而被执行的前提是「每个人都知道下一步具体干什么」。' },
+      { title: '资源瓶颈「拼图」调配', content: '每季度做一次资源盘点：人力、预算、时间。像拼图一样识别瓶颈——「A项目缺前端，B项目前端富余，能不能让B的前端每周支援A两天？」然后快速拍板。Te的高管不追求完美配置，而是在信息不完备时做出「足够好」的决策，并承担调整代价。' },
+      { title: '全员会上的「功劳点名」', content: '季度全员会上，公开点名具体贡献：「Q2的GMV增长30%，关键突破来自供应链团队提前两周完成了供应商谈判——小李和张三在那个项目中连续加班两周，公司感谢他们。」Te的「功劳>苦劳」文化，让努力有方向——员工知道「什么样的行为会被看见」。' }
+    ],
+    '导师': [
+      { title: '辅导「项目化」管理', content: '给学员发一份「辅导项目书」：目标（3个月内独立负责XX模块）→方法（每周二下午1:1+每两周实战任务）→检查点（第4周完成原型，第8周完成测试）→验收标准（代码Review通过率>90%）。Te的辅导从「聊天」变成「项目」——有目标、有节点、有验收，学员的成长速度会快三倍。' },
+      { title: '「可视化」进度追踪', content: '和学员共建一个共享文档或看板，记录每阶段的目标和完成情况。每次辅导前先看一眼：上周定的三个行动完成了几个？卡点在哪里？Te的可视化不是为了监控，而是让学员「亲眼看到自己的进步」——视觉化的成长是最好的内在驱动力。' },
+      { title: '「实战任务」驱动学习', content: '不讲理论，直接给任务：「下周你用今天学的异常处理方法，重构这个模块的错误捕获逻辑。下下周我们Review你的代码，对比前后差异。」Te的辅导逻辑是「在战争中学习战争」——学员在实战中犯错、修正、沉淀，比听十节课更有效。' }
+    ],
+    '讲师': [
+      { title: '课前「知识地图」预告', content: '开课前先发一张「知识地图」：今天讲3个模块，模块A解决「如何快速定位问题」，模块B解决「如何设计鲁棒方案」，模块C解决「如何优雅处理边界情况」。每讲完一个模块，回顾地图打勾。Te的学员最怕「讲了50分钟不知道重点在哪」——地图给了他们掌控感。' },
+      { title: '课后「工具包」输出', content: '不仅讲概念，还要给可以直接用的东西：一个代码模板、一张检查清单、一个决策流程图、一个错误排查SOP。学员带走的不只是笔记，是明天就能用的武器。Te的培训价值不在于「我听懂了」，而在于「我明天就能用」。' },
+      { title: '培训「ROI」量化报告', content: '课前做一次摸底测试（10道题），课后做同样的测试，对比得分变化。结课后一个月发问卷：「过去30天，你在工作中应用了本次培训的哪些内容？」形成「培训前后对比+应用追踪」的ROI报告。Te让培训从「成本中心」变成「可被证明的投资」。' }
+    ],
+    '面试官': [
+      { title: '结构化「评分卡」设计', content: '为每个岗位设计统一的评分维度（如技术深度30%、协作能力25%、学习能力20%、文化匹配25%），每个维度配3-5个标准化问题。不同面试官对同一候选人的评估偏差，往往来自「没有统一尺子」。Te的严谨性是招聘公平的基石。' },
+      { title: 'STAR「业绩深挖」法', content: '候选人提到「我曾优化了系统性能」，立即追问：「当时的目标是什么？（Situation）你具体做了什么？（Task/Action）结果如何？（Result）数据是多少？」Te不相信「潜力」这种模糊的词——只相信可被验证的产出。追问三层STAR，注水简历自然现形。' },
+      { title: '「24小时反馈」铁律', content: '建立制度：面试官必须在面试结束后24小时内提交评分和结论，HR在48小时内给候选人答复。Te的效率观是「悬而未决=体验崩塌」——候选人等了一周没消息，即使最终拿到offer，好感度也已经打了对折。' }
+    ],
+    'HRBP': [
+      { title: '季度「人效仪表盘」', content: '定期输出团队人效报告：人均产出、离职率、招聘周期、培训投入产出比。用数据说话：「这个团队Q2人均产出下降15%，同期离职率上升8%，根因是新人占比过高且缺乏带教。」Te的HRBP让业务Leader看到「HR工作如何影响业务结果」——而不是「HR又来找我填表了」。' },
+      { title: '重复工作「SOP化+自动化」', content: '把入职、转正、调薪等重复性工作做成标准SOP和自动化流程。算一笔账：如果每个入职流程节省30分钟，每月20个新人，一年就是120小时。Te释放出来的时间，HRBP才能去做真正的战略工作——组织诊断、人才盘点、文化塑造。' },
+      { title: '用「业务语言」讲HR', content: '和业务Leader沟通时，不说「我们要做人才盘点」，而说「Q3的GMV增长目标需要增加3名有经验的销售，我的建议是优先内部选拔，因为培养周期比外部招聘短40%。」Te的HRBP是业务听得懂的翻译官——把HR动作翻译成业务结果，合作阻力减少80%。' }
+    ],
+    'SSC': [
+      { title: '高频流程「自动化」改造', content: '把入职、离职、社保、报销等流程尽量线上化、自动化。目标：员工80%的事务「点几下就搞定」，不需要找HR。Te的效率观是「最好的服务是不需要服务」——当系统足够好用，咨询电话自然减少，SSC可以把精力投入到真正需要「人」的复杂场景。' },
+      { title: '服务「SLA」承诺与公示', content: '为每项服务设定明确的响应时间和完成标准：「入职手续3个工作日内完成」「社保咨询2小时内响应」「报销审批5个工作日内到账」。每月公布达标率。Te的信任来自「承诺+兑现」——员工不在乎你多热情，在乎的是「你说3天，真的3天就到了」。' },
+      { title: '「自助知识库」建设', content: '搭建FAQ和自助查询系统，覆盖80%的高频问题。每接到一个新问题，判断是否可以标准化答案——如果可以，24小时内更新到知识库。Te的效率观是「教会员工钓鱼，而非每次都给鱼」。自助解决不仅省时间，还给员工「我自己能搞定」的掌控感。' }
+    ],
+    '企业文化': [
+      { title: '文化活动「项目化」管理', content: '把每次文化活动当作项目来管：明确目标（如「提升新员工归属感」）→预算→时间表→负责人→验收标准（如「活动后新员工满意度调研得分>4.2」）。Te让「虚」的文化变成「实」的产出——没有目标的团建，只是在花钱吃饭。' },
+      { title: '价值观「行为化」拆解', content: '把每条价值观拆解为3-5条可观察、可评估的具体行为。如「客户第一」=「会议中优先讨论客户反馈」「24小时内响应客户投诉」「产品上线前先做用户体验测试」。纳入绩效评估。Te的逻辑是：不能衡量的文化，无法落地；不能评估的价值观，只是口号。' },
+      { title: '文化传播「效果量化」', content: '追踪文化内容的阅读量、互动率、员工满意度调查中的文化认同度得分。比如「价值观故事」系列推文平均阅读量从200提升到800，评论区互动从5条增加到30条。Te用数据优化策略：什么形式的内容最打动员工？什么渠道传播效果最好？' }
+    ]
+  },
+  'Ti': {
+    '团队Leader': [
+      { title: '争论时的「第一性原理」叫停', content: '当团队陷入「这样做还是那样做」的僵局时，Ti型Leader能跳出来说：「等一下，我们先回到最根本的问题——我们到底要解决什么？用户的真实痛点是什么？」用白板画一个「问题树」，把表象问题和根因问题分开。Ti的价值在于帮团队从「选A还是B」的纠结中拔出来，看到「其实C才是对的」。' },
+      { title: '团队「决策框架」共建', content: '和团队一起制定一个「决策检查清单」：1. 我们要解决什么问题？2. 有哪些可选方案？3. 每个方案的优劣势是什么？4. 我们的选择标准是什么？5. 最坏的结果是什么？我们能承受吗？Ti的框架让团队从「拍脑袋」变成「结构化决策」——不仅结论更靠谱，过程还能被复盘。' },
+      { title: '失败后的「逻辑复盘」', content: '项目失败后，不急着追责，而是开一场「逻辑复盘会」。在白板上画出当时的决策链：「我们当时假设A成立→所以做了B→但A其实是错的→导致C发生→最终失败。」Ti的复盘让团队从同一个坑只摔一次——因为失败的原因被逻辑化了，下次遇到类似场景，团队会自动触发警觉。' }
+    ],
+    '高管': [
+      { title: '商业模式「公式化」拆解', content: '用一页纸把业务拆成公式：利润=（客单价×转化率×复购率）-（获客成本+运营成本+人力成本）。然后追问：每个变量当前是多少？提升哪个变量对利润影响最大？提升的可行路径是什么？Ti的高管看到的是「公式」而非「现象」——数字背后的逻辑结构，才是战略决策的真正依据。' },
+      { title: '重大决策「假设验证」前置', content: '投资一个新业务前，先列出3-5个关键假设（如「目标用户愿意为XX付费」「获客成本可以控制在XX以内」），然后设计最小成本验证方案（MVP），用2-4周收集数据证伪或证实。Ti的决策不是「我觉得行」，而是「在投入全部资源前，我们先花小钱验证核心假设」。' },
+      { title: '系统风险「推演」预判', content: '在战略会上做「如果…会怎样」推演：「如果核心供应商断供，我们的备选方案是什么？如果竞品降价30%，我们的护城河在哪里？如果关键人才离职，谁能顶上？」Ti的预判不是焦虑，而是免疫——提前想清楚最差情况，真发生时团队不会慌，因为「我们早就想过」。' }
+    ],
+    '导师': [
+      { title: '传授「思维模型」而非答案', content: '学员问「这个bug怎么修？」，不说答案，而是教：「遇到这类问题，我的思考路径是：先复现→再隔离→再定位→最后修复。今天我们用这个路径一起分析。」然后让学员自己走完。Ti的辅导培养的是「独立思考的骨架」——学员带着模型走，比带着答案走能应对更多未知问题。' },
+      { title: '「苏格拉底式」纠偏', content: '当学员的推理有漏洞时，不直接说「你错了」，而是问：「这个结论的前提是什么？」「如果前提不成立，结论还成立吗？」「有没有反例可以推翻这个结论？」Ti的提问像一面镜子，让学员自己看到逻辑缺口——这种自我发现的学习，比被纠正深刻十倍。' },
+      { title: '帮学员建「个人知识体系」', content: '不只是教技能，还教「怎么管理知识」：如何分类（按项目/按技能/按场景）？如何连接（这个新知识和已知的哪个知识有关联）？如何更新（多久复盘一次？什么信号说明知识过时了？）。Ti相信，好的思维来自好的「心智操作系统」——体系比碎片更有长期价值。' }
+    ],
+    '讲师': [
+      { title: '讲「底层原理」而非操作步骤', content: '不讲「点这里、再点那里」，而是讲「这个设计背后的原理是什么？如果换个场景，这个原理还适用吗？」比如讲数据库索引时，先讲B+树的原理，再讲为什么MySQL选择它，最后才让学员实操。Ti的课有「一通百通」的魔力——学员听完能举一反三，遇到新问题也能自己推导。' },
+      { title: '「逻辑链条」可视化', content: '每节课像搭积木一样，知识点之间有严密的逻辑递进。PPT中用箭头图展示「因为A所以B，因为B所以C」的思维路径。Ti的课堂是「思维健身房」——学员跟着你走一遍严密的推导过程，他们自己的逻辑肌肉也在被训练。' },
+      { title: '「找茬」式批判训练', content: '故意呈现一个有漏洞的案例或方案，让学员分组找出问题。比如给一个「看似完美」的项目计划，但隐藏了3个逻辑漏洞（资源依赖未确认、风险未评估、里程碑不可衡量）。Ti相信：授人以鱼不如授人以渔，而「找茬」是最好的思维训练——学员在挑错中学会严谨。' }
+    ],
+    '面试官': [
+      { title: '开放题的「逻辑推演」测试', content: '不问「你会怎么做」，而问「如果你来负责这个项目，请用2分钟讲一下你的思考路径——先做什么、再做什么、为什么」。观察候选人是否有结构化思维：能否先定义问题、再拆解要素、再排序优先级、最后给出方案。Ti看重「思考的骨架」，而非「答案的华丽」。' },
+      { title: '「依据追问」识别真伪', content: '候选人给出一个观点后，连续追问三层依据：「你得出这个结论的依据是什么？」「这个依据的来源可靠吗？」「有没有反例可以推翻它？」Ti能识别出「听起来对但其实经不起推敲」的回答——真正的深度思考者，对自己的每个结论都有清晰的逻辑支撑。' },
+      { title: '复杂问题的「拆解」能力评估', content: '给候选人一个复杂场景（如「如何从零设计一个电商平台的订单系统」），观察他如何拆解：分几个模块？模块间的依赖关系是什么？哪个是瓶颈？如何验证方案的可行性？Ti的评估标准不是「答案对不对」，而是「拆解是否有结构、是否有逻辑、是否考虑了边界情况」。' }
+    ],
+    'HRBP': [
+      { title: '制度「逻辑审计」', content: '定期审视现有HR制度：「这条规则当初是为了解决什么问题？」「现在这个问题还存在吗？」「有没有更好的解法？」比如「我们发现加班审批流程是为了控制成本，但现在员工反感的是审批太麻烦而不是加班本身——能不能改成事后备案制？」Ti是HR制度的「逻辑清道夫」，防止制度从「解决问题」变成「制造问题」。' },
+      { title: '离职数据的「分层深挖」', content: '不满足于「离职率20%」，而是分层分析：「入职6个月内离职的占多少？（可能是招聘问题）」「3-5年经验的占多少？（可能是发展通道问题）」「哪个部门最高？（可能是管理问题）」「离职面谈中提到最多的三个原因是什么？」Ti的数据分析要找到真正的根因，而非表面的数字。' },
+      { title: '新政策「副作用推演」', content: '新制度出台前，用逻辑推演可能的副作用：「如果提高绩效奖金占比，会不会导致大家只愿意做容易量化的事、回避长期建设？」「如果强制打卡，会不会降低弹性工作的吸引力、反而推高离职率？」Ti的政策设计要考虑「unintended consequences」——好的意图可能带来坏的后果。' }
+    ],
+    'SSC': [
+      { title: '流程「存在理由」审计', content: '梳理流程时，对每一步追问：「这一步存在的理由是什么？如果去掉会怎样？谁会受影响？」比如「报销需要部门经理签字→为了防止虚报→但过去三年虚报率<0.1%→那这个签字的ROI是不是太低了？」Ti能发现「因为一直这样做所以这样做」的无效环节，每年为公司节省数百小时。' },
+      { title: '异常的「5Why」根因分析', content: '面对高频异常（如每月20%的报销被退回），不急着打补丁，而是用5Why分析法：「为什么被退回？→发票不合规。→为什么不合规？→员工不知道新要求。→为什么不知道？→更新没通知到位。→为什么没通知到位？→没有变更管理流程。」一次性解决根因，而不是每月处理20%的异常。' },
+      { title: '服务「系统化」思维', content: '把SSC的各项服务看作一个系统：入职→培训→绩效→薪酬→离职。识别瓶颈（哪个环节等待时间最长？）、冗余（哪些信息需要重复填写？）、断点（员工在哪个环节最容易迷路？）。Ti从整体上优化，而非局部修修补补——系统优化带来的效率提升，是单点优化的指数倍。' }
+    ],
+    '企业文化': [
+      { title: '价值观「逻辑论证」', content: '为每条价值观写「为什么」说明书：「为什么诚信重要？→因为客户信任是复购的基础→如果失去信任，获客成本会翻倍→所以诚信不是道德选择，是商业逻辑。」Ti让文化从「喊口号」变成「经过逻辑检验的共识」——员工接受的不是教条，而是「这个道理说得通」。' },
+      { title: '文化矛盾的「逻辑分析」', content: '当「客户第一」与「员工福祉」冲突时，Ti能分析两者的逻辑优先级：「长期来看，疲惫的员工无法提供持续优质的客户服务，所以员工福祉是客户第一的必要条件，而非对立面。」帮助组织找到平衡原则，而非和稀泥。Ti的价值观不是非黑即白，而是找到逻辑自洽的灰度地带。' },
+      { title: '传播内容的「逻辑质检」', content: '审核文化内容时，不仅看是否「感人」，更看逻辑是否自洽、行为建议是否可操作。比如「要勇于创新」后面有没有配「允许试错的机制」？如果没有，这句话就是空洞的。Ti确保文化的「里子」配得上「面子」——每一条传播的内容，都要经得起「那具体怎么做？」的追问。' }
+    ]
+  },
+  'Ni': {
+    '团队Leader': [
+      { title: '季度「趋势预判」分享', content: '每季度用30分钟和团队分享：「行业正在发生什么变化？这些变化对我们在未来6-12个月意味着什么？我们现在做的事，哪些是在为未来铺路？」比如「AI正在改变客服行业，我们现在积累的客户语料库，两年后可能成为训练模型的核心资产」。Ni让团队看到「当下辛苦」的远方意义——有了方向感，执行才有动力。' },
+      { title: '执行迷失时的「方向校准」', content: '当团队陷入细节争论（如「这个按钮应该是蓝色还是绿色」）时，Ni型Leader能拔出来说：「我们最初要解决的核心问题是什么？是让新用户更快完成首单。那这个按钮的颜色，对这个目标的影响有多大？我们是不是在优化一个不该存在的页面？」Ni的直觉能穿透迷雾，把团队拉回主航道。' },
+      { title: '用「隐喻」传达愿景', content: '别只讲「我们要成为行业第一」。试试：「我们不是在修一条高速公路，我们在建一座桥——现在看起来只是在搬石头，但等桥通了，两岸的人就能自由往来。每一块石头都很重要。」Ni的隐喻能让抽象目标变得可感知——团队记住的不是数字，而是「那座桥」的画面。' }
+    ],
+    '高管': [
+      { title: '战略会的「弱信号」捕捉', content: '在战略数据汇报中，除了看核心指标，专门留一页给「异常信号」：「这个边缘市场的增长率虽然还很小，但连续三个季度加速」「这个技术方向的专利申请量在悄悄增加」。Ni强的高管能在信号还很弱时就捕捉到趋势——当别人看到「数据不足」时，Ni看到的是「方向正确」。' },
+      { title: '第一曲线还在上升时的「第二曲线」布局', content: '当核心业务还在增长20%时，就开始投入10%的资源探索新业务。比如「我们的SaaS业务还在上升期，但客户续约率的增速在放缓——这是信号。建议现在启动面向小客户的轻量化版本，抢占下沉市场。」Ni的远见让企业不等到危机才转型——最好的变革时机，是形势还很好的时候。' },
+      { title: '复杂战略的「一句话」提炼', content: '把复杂的战略提炼为一句话或一个画面：「我们要成为医疗行业最值得信赖的数据伙伴」或「想象三年后，医生打开手机就能看到我们提供的实时诊断建议」。Ni擅长从纷繁中找到「那个核心」——当全员都能用一句话讲清楚战略，执行时的对齐度会高十倍。' }
+    ],
+    '导师': [
+      { title: '「潜能雷达」——看见学员没看到的自己', content: '当学员说「我只适合做执行，不适合带团队」时，Ni型导师能说：「我注意到你在跨部门协调时，对方总是愿意配合你——这不是执行能力，这是影响力。你有没有想过，你的天赋可能在「连接」而不是「做事」？」Ni的价值在于帮学员看到「我自己都没意识到的可能性」——一次点醒，可能改变一个人的职业轨迹。' },
+      { title: '画一张「三年职业地图」', content: '和学员一起画一张时间轴：今年→明年→后年。每个节点标注「能力目标」「角色目标」「经验积累」。比如「今年深耕技术→明年争取带一个3人小组→后年成为技术负责人」。Ni的辅导给人「人生有地图」的确定感——学员不再焦虑「我该怎么办」，而是清楚「下一步该往哪走」。' },
+      { title: '用「隐喻」点亮困境', content: '学员陷入低谷时，不说「加油」，而是说：「你现在的感觉，就像蝴蝶破茧前的阵痛——茧里的黑暗不是终点，是翅膀在形成。再撑一下，很快就能看到光了。」Ni的隐喻能触及理性到不了的地方——学员记住的不是建议，而是「那只蝴蝶」的画面，和「我也可以」的信念。' }
+    ],
+    '讲师': [
+      { title: '开课的「知识地图」', content: '第一节课先不讲内容，而是展开一张「地图」：这门课有5个模块，模块1解决「是什么」，模块2解决「为什么」，模块3-4解决「怎么做」，模块5解决「怎么更好」。每个知识点在地图上的位置清晰可见。Ni擅长构建「森林」——学员有了整体感，学到的每棵树才有意义。' },
+      { title: '「跨界联想」教学法', content: '讲营销策略时，用进化论解释「适者生存」；讲团队管理时，用物理学「熵增定律」解释「为什么团队天然趋向混乱」。Ni的跨界联想让知识变得鲜活——学员发现「原来这个原理在另一个领域也在用」，知识的迁移能力被瞬间激活。' },
+      { title: '结课时的「未来预判」', content: '课程最后分享：「这个行业未来3-5年最可能发生的三件事：第一…第二…第三…而你们现在学的这个技能，在这三个趋势中分别会扮演什么角色？」Ni让学员带着「未来感」离开——他们记住的不只是知识，还有「我提前知道了别人还没看到的东西」的优越感。' }
+    ],
+    '面试官': [
+      { title: '从「零散经历」中看到「未来可能性」', content: '候选人做过销售、创过业、还自学了编程——简历看起来「不专注」。但Ni型面试官能看到：「这三段经历串起来，是一个「商业敏感度+技术落地力」的罕见组合。他可能不是最好的程序员，但他可能是最好的技术产品经理。」Ni的面试不是「筛选过去的完美」，而是「识别未来的可能性」。' },
+      { title: '「五年愿景」动机探测', content: '问：「五年后，你希望自己成为什么样的人？请用三个词描述。」然后追问：「为什么是这三个词？它们对你的意义是什么？」Ni能感知到「真假志向」——真志向会眼睛发亮、身体前倾、细节丰富；假志向会眼神飘忽、用词套路、经不起追问。' },
+      { title: '面试后的「直觉静默」', content: '面试结束后，给自己60秒不看笔记、不打分，只是静默感受：「这个人给我的整体直觉是什么？有没有一种「说不上来但就是觉得对/不对」的感觉？」Ni的直觉是对理性评估的重要补充——但不要单独依赖它，用这个直觉引导后续的深度背景调查。' }
+    ],
+    'HRBP': [
+      { title: '「人才梯队」提前布局', content: '基于业务战略预判未来1-3年的人才缺口：「如果明年我们要进军华南市场，现在需要储备什么能力？谁有潜力但还没准备好？我们需要提前6个月启动培养计划。」Ni的HRBP不是「缺人了再招」，而是「在需要人之前，人已经准备好了」。' },
+      { title: '「组织健康」直觉诊断', content: '不仅看KPI，更感受「这个团队的精气神对不对」。从会议氛围（是活跃还是压抑？）、协作模式（是互相补位还是互相甩锅？）、离职面谈（提到最多的是成长受限还是管理问题？）中捕捉组织衰变的早期信号。Ni能从数据看不到的地方，闻到「组织生病」的味道。' },
+      { title: '变革「时机感知」', content: '在推进组织变革时，Ni能感知「现在是不是合适的时机」。比如「团队刚经历了一轮高强度交付，此刻推进变革会雪上加霜；但再过两个月，项目收尾、士气回升，就是窗口期。」Ni对时机的把握——在错误的时间做正确的事，结果也是错的。' }
+    ],
+    'SSC': [
+      { title: '「员工需求」趋势预判', content: '预判未来1-2年员工需求的变化：远程办公常态化后，异地社保转移咨询会不会激增？Z世代员工入职后，对心理健康支持的需求会不会上升？提前设计服务方案，而非等问题爆发才响应。Ni的SSC不是「灭火队」，而是「气象局」。' },
+      { title: '流程设计的「未来视角」', content: '设计新流程时，不仅考虑当下500人的规模，更考虑3年后2000人时是否还适用。比如「现在的入职流程靠人工引导可以，但人数翻倍后必须自动化。我们现在设计时就要预留系统接口。」Ni的「未来视角」避免重复建设——今天多花10分钟设计，明天节省100小时重做。' },
+      { title: 'HR科技「趋势雷达」', content: '关注HR科技的新趋势：AI面试辅助、RPA流程自动化、员工体验平台、实时反馈工具。预判哪些技术将在未来2-3年成为标配，现在就开始小规模试点。Ni的SSC不是等技术成熟了再用，而是在技术成熟前就已经有了经验和数据。' }
+    ],
+    '企业文化': [
+      { title: '「未来组织」愿景画面', content: '为文化描绘一幅画面：「三年后，当新员工第一次走进办公室，他感受到的是什么？老员工提到公司时，第一反应是什么词？」比如「专业但不冷漠，高效但不压榨，创新但有根」。Ni是文化的造梦者——愿景越清晰，文化建设的方向感越强。' },
+      { title: '企业「故事线」编织', content: '把企业的历史、现在和未来编织成一条故事线：「从创业时的5个人在车库写代码，到今天服务百万用户，再到未来成为行业基础设施——每个阶段都有关键时刻和关键人物。」让员工感到「我在参与一个伟大的叙事」。Ni的故事线让文化有了「史诗感」。' },
+      { title: '「趋势敏感」传播', content: '在文化内容中融入对行业和社会趋势的洞察：「当整个行业都在讨论AI伦理时，我们发布了内部AI使用准则——因为我们不仅懂现在，还懂未来。」让员工感到「这家公司有远见」。Ni的传播不只是传递价值观，更是传递「我们是有洞察力的组织」的身份认同。' }
+    ]
+  },
+  'Ne': {
+    '团队Leader': [
+      { title: '「疯狂10分钟」头脑风暴', content: '团队陷入僵局时，宣布：「接下来10分钟，我们把所有限制条件全部去掉，最crazy的想法也可以说——哪怕听起来完全不可能。」有人可能会说「让客户自己定价」「把产品免费送给竞争对手的用户」…Ne的开放性能炸出意想不到的解法——最疯狂的想法里，往往藏着突破的种子。' },
+      { title: '「跨界借鉴」突击', content: '每月组织一次「跨界学习」：让团队研究一个完全无关行业的做法，然后问「我们能借鉴什么？」比如研究迪士尼的客户体验设计，问「我们的用户onboarding能不能也加入「惊喜时刻」？」Ne型Leader是「知识的搬运工和搅拌机」——创新往往来自「把A行业的方法用在B行业」。' },
+      { title: '「创新试错预算」机制', content: '每季度给团队一笔「试错预算」（比如2周时间+一定资源），鼓励做小规模实验：「花两周试试这个想法，失败也没关系，但要产出一份「为什么失败」的报告。」Ne的活力来自「试试看」而非「想好了再动」——很多breakthrough来自那些当初看起来「不靠谱」的尝试。' }
+    ],
+    '高管': [
+      { title: '「可能性扫描」工作坊', content: '每半年组织一次「蓝海扫描」：市场上有什么新需求还没被满足？有什么新技术可以重新定义我们的产品？有什么监管变化会创造新机会？比如「新出台的隐私法规可能让合规SaaS需求激增——我们要不要提前布局？」Ne是企业的雷达——在信号还弱时就捕捉到机会。' },
+      { title: '「生态拼图」合作拓展', content: '跳出「自己做」的思维，问「谁可以成为我们的伙伴？我们的数据可以和谁互补？我们的渠道可以和谁共享？」比如「我们的物流数据可以和保险公司的风险评估结合，创造一个全新的产品」。Ne擅长发现看似无关的企业之间的合作可能性——生态合作的价值往往是1+1>10。' },
+      { title: '「反共识」勇气', content: '当所有人都朝一个方向走时，Ne敢于问「如果反过来呢？」比如「整个行业都在做高端市场，我们是不是应该看看下沉市场？」「所有人都在追求自动化，我们是不是应该反而强化人工服务？」伟大的创新往往来自当时看起来「不靠谱」的想法——Ne高管的价值在于「在别人看到共识时看到盲区」。' }
+    ],
+    '导师': [
+      { title: '「可能性拓展」对话', content: '当学员说「我只能做A或B」时，Ne型导师能说：「等等，谁告诉你只有A和B？还有C（内部转岗）、D（跨部门项目）、E（副业验证）…你觉得哪个最有趣？我们可以先花两周试试。」帮助学员打破自我设限，看到人生的广阔。Ne相信：很多「不可能」只是「还没想到」。' },
+      { title: '「六顶思考帽」多角度训练', content: '让学员用不同角度分析同一个问题：「从用户视角看…从竞品视角看…从投资人视角看…从3年后的视角看…」Ne的多元视角打开学员的思维天窗——他们开始意识到「原来这个问题还有这么多我没考虑过的维度」。' },
+      { title: '「创意肌肉」训练任务', content: '给学员布置开放性挑战：「用三种完全不同的方法解决同一个问题」「把一个产品的目标用户从A换成B，你会怎么重新设计？」Ne相信creativity是可以被训练出来的肌肉——越练越灵活，越练越敢想。' }
+    ],
+    '讲师': [
+      { title: '「思想集市」互动教学', content: '每讲一个概念就抛出一个开放问题：「你们还想到什么应用场景？」「如果把这个方法用在完全不一样的行业，会怎样？」Ne的课堂是热闹的「思想集市」——学员不是被动接收，而是主动创造。讲师的角色不是「给答案的人」，而是「点燃想法的人」。' },
+      { title: '「跨界案例」轰炸', content: '讲营销课时用生物学案例（「病毒传播像生物进化」），讲领导力课时用戏剧理论（「好的领导像导演，不是演最好的演员，而是让每个人演好自己」）。Ne的跨界联想让学员的脑洞被不断撑大——他们发现「原来知识之间没有墙」。' },
+      { title: '「即兴创意」课堂挑战', content: '设计课堂即兴挑战：「给你3个不相关的词（如咖啡、区块链、教育），1分钟想一个商业创意。」或「两个人一组，用身体表演一个抽象概念（如用户体验、敏捷开发）」。Ne让学习变成好玩的游戏——游戏化的学习不仅记忆更深，还能激活平时dormant的创造力。' }
+    ],
+    '面试官': [
+      { title: '「非常规问题」创造力测试', content: '用非常规问题探测思维灵活度：「如果你是一棵树，你会怎么管理你的团队？」「如果地球只剩24小时，你会怎么安排最后一场产品发布会？」Ne不是在找正确答案，而是看候选人能否跳出框架思考——创造力强的人会眼睛一亮，然后给出意想不到的有趣回答。' },
+      { title: '「跨界经历」价值识别', content: '对跨领域、跨行业的候选人特别敏感。比如「他做过记者又做过产品经理——这意味着他有「快速理解复杂领域+提炼核心信息」的跨界能力，这在B2B产品中极其稀缺」。Ne能发现那些「看似不相关」的经历中隐藏的跨界创新能力——这些候选人往往在标准面试中被低估。' },
+      { title: '「可能性」评估', content: '不仅评估「现在能做什么」，更评估「未来能学会什么」。比如「他现在的技术深度只有60分，但他的学习轨迹显示每半年提升一个台阶——按照当前速度，两年后可能就是90分」。Ne型面试官给「潜力股」更多机会——因为可能性比现状更值钱，尤其是在快速变化的行业。' }
+    ],
+    'HRBP': [
+      { title: '「创新人才」特殊通道', content: '在业务团队中发现那些「点子多、爱折腾、不怕失败」的人，为他们争取特殊发展通道：内部创新实验室、跨部门项目机会、甚至「20%自由时间」。Ne的HRBP知道：标准晋升通道可能埋没创新者——他们需要的不是按部就班，而是一个能「瞎折腾」的舞台。' },
+      { title: '「组织活力」氛围诊断', content: '感受团队是否「有活力」：有没有新想法在流动？有没有人在尝试不同的做事方式？午餐时聊的是抱怨还是创意？Ne能捕捉到组织创新氛围的微妙变化——活力下降往往是衰变的早期信号，比KPI下滑早3-6个月。' },
+      { title: '「跨界轮岗」催化剂', content: '推动不同团队之间的人才流动和项目合作：让技术人员参与市场调研，让销售人员参与产品设计。Ne相信，创新的火花来自不同领域的碰撞——当一个做算法的人和一个做内容的人坐到一起，他们可能会创造出谁也单独想不到的东西。' }
+    ],
+    'SSC': [
+      { title: '「疯狂HR」创新实验', content: '定期举办「如果…会怎样？」工作坊：「如果入职可以像拆盲盒一样有趣？」「如果报销可以像玩游戏一样有积分？」让员工提出对HR服务的疯狂想法，挑选最可行的1-2个试点。Ne的SSC不是「守规矩的服务台」，而是「敢于试错的创新实验室」。' },
+      { title: '「多渠道」服务探索', content: '不满足于「一个入口解决所有问题」，尝试多种服务渠道：企业微信快速咨询、电话深度解答、面对面复杂问题、AI机器人24小时自助。让员工选择最适合自己的方式。Ne相信：一刀切的服务等于对一半人的忽视。' },
+      { title: '「外部灵感」借鉴', content: '研究互联网产品的用户体验、五星级酒店的服务细节、航空公司的流程设计——把外部的好点子借鉴到HR服务中。比如「酒店入住时的「预期管理」（「您的房间在15楼，电梯右转」）能不能用在入职指引中？」Ne是最佳实践的「进口商」——创新不必从零发明，可以聪明地借鉴。' }
+    ],
+    '企业文化': [
+      { title: '「反套路」创意活动', content: '打破「年会=吃饭+抽奖」的套路：尝试剧本杀（让员工体验公司价值观在情境中的选择）、即兴戏剧（训练团队协作和应变能力）、共创涂鸦（让全员参与画一幅企业文化壁画）。Ne让文化活动变成员工期待的「节日」——而不是「又要参加的强制任务」。' },
+      { title: '「和而不同」亚文化', content: '在统一价值观之下，鼓励各团队发展自己的亚文化：技术部的「极客星期五」、销售部的「狼性早会」、设计部的「灵感分享墙」。Ne相信「和而不同」才是活力之源——强制的统一文化会窒息创造力，而允许差异存在会让主流价值观更有生命力。' },
+      { title: '「员工共创」机制', content: '让员工参与文化内容的设计：征集价值观故事（「你身边的XX价值观践行者」）、共创文化周边（投票选T恤设计）、甚至让基层员工策划季度文化活动。Ne把文化从「HR的事」变成「大家的事」——员工对自己参与创造的东西，认同感会强十倍。' }
+    ]
+  },
+  'Si': {
+    '团队Leader': [
+      { title: '「踩坑手册」知识库', content: '每完成一个项目，花30分钟和团队一起写一页「经验教训」：「这个项目我们在XX环节踩了坑，原因是…，下次应该…」。存入共享文档，新员工入职必读。Si让团队不再重复交学费——一个组织的智慧，不在于不犯错，而在于不重复犯同样的错。' },
+      { title: '「检查清单」标准化', content: '为关键交付物制定检查清单：代码提交前要检查哪5项？方案汇报前要确认哪3个数据？客户邮件发送前要核实哪2个信息？Si型Leader是质量的守门人——清单不是不信任团队，而是帮团队「在疲劳时也能不出错」。' },
+      { title: '「历史预警」雷达', content: '项目启动会上，基于过往经验列出风险清单：「上次类似项目在XX环节延期了两周，原因是第三方接口不稳定——这次我们要提前和对方锁定排期。」「上上次因为需求文档模糊，导致返工——这次我们必须让产品经理签字确认。」Si的预判来自「记得住过去」——经验是最高效的预警系统。' }
+    ],
+    '高管': [
+      { title: '「历史周期」规律洞察', content: '在战略决策时，不仅看未来趋势，也研究行业历史周期和本公司过往的成功/失败模式。比如「我们2019年也尝试过类似扩张，当时因为供应链没跟上导致库存积压——这次我们的供应链准备好了吗？」Si的「历史感」是对Ni「未来感」的重要平衡——知道「我们从哪里跌倒过」，才能避免「在原地再摔一次」。' },
+      { title: '核心制度的「压舱石」', content: '在追求创新的同时，确保财务、合规、安全等核心制度的稳定执行。比如「新业务可以快速试错，但财务审批不能跳过」「客户数据的使用可以创新，但隐私合规不能妥协」。Si是组织的「压舱石」——船在追求速度时，需要有人确保它不会翻。' },
+      { title: '「文化传承」守护', content: '在新老员工交替、组织快速扩张时，Si能确保那些让公司成功的核心传统不被稀释。比如「创业时期「客户问题24小时内响应」的传统，在团队扩大到500人后不能变成48小时」「每周五的「技术分享会」不能因业务忙而取消」。知道「我们从哪里来」，才知道「往哪里去」。' }
+    ],
+    '导师': [
+      { title: '「经验萃取」传承', content: '把自己的经验整理为具体的案例、步骤和注意事项，而不是「你要多思考」。比如「遇到客户投诉，我的处理步骤是：1.先道歉安抚情绪 2.复述确认问题 3.给出具体解决时间 4.24小时内回访」。Si的传承是「手把手地教」——标准化的经验让学员少走弯路。' },
+      { title: '「循序渐进」培养路径', content: '为学员设计由浅入深的学习路径：第1周熟悉工具和流程→第2周独立完成简单任务→第3周参与复杂项目→第4周独立完成一个模块。每一步都有明确的标准和验收点。Si相信「扎实的基础」比「花哨的技巧」更重要——跑得慢但跑得稳的人，最终跑得远。' },
+      { title: '「细节纠偏」教练', content: '在学员执行时关注细节：「这个汇报的格式和我们团队的标准模板不一致」「这个代码注释的风格不统一，Review时会被打回」「和客户沟通时，记得先确认对方方便的时间」。Si的细致能让学员养成好习惯——细节上的严谨，是专业度的最直观体现。' }
+    ],
+    '讲师': [
+      { title: '「知识体系」梳理', content: '把散乱的知识点梳理为有层次、有体系的课程结构：先讲概念定义→再讲原理机制→再讲应用场景→最后讲常见误区。让学员学完能画出完整的知识地图。Si的课是「建筑」而非「杂货铺」——每块砖放在该放的位置，房子才结实。' },
+      { title: '「实操步骤」拆解', content: '每个概念配套详细的操作步骤和截图演示：第一步点哪里、第二步选什么、第三步填什么、第四步确认什么。确保学员照着做就能复现。Si的细致让「听完不会做」的窘境消失——好的教程不是「讲清楚」，而是「跟着做就能成」。' },
+      { title: '「案例库」积累', content: '积累丰富的真实案例库，覆盖不同情境和难度：简单案例（标准场景）、中等案例（有变体）、复杂案例（有多重条件）。Si相信「见过足够多的例子，才能举一反三」——学员在案例库中见过各种情况，真遇到问题时才不会慌。' }
+    ],
+    '面试官': [
+      { title: '履历「细节深挖」', content: '对候选人的过往经历进行细致追问：「这个项目你具体负责哪个模块？用了多长时间？团队有几个人？你向谁汇报？遇到的最大困难是什么？数据结果是多少？」Si的细节追问能识别「注水简历」——真正做过的人能回答出细节，包装过的人会在第三层追问时露馅。' },
+      { title: '「稳定性」评估', content: '关注候选人的职业稳定性和忠诚度：过往工作时长、离职原因、换工作的间隔时间、是否有频繁跳槽模式。Si相信「过去的行为是未来的最佳预测指标」——一个每8个月换一份工作的人，加入你后也可能8个月离开。' },
+      { title: '「经验匹配度」分析', content: '严格对照岗位要求，评估候选人过往经验与岗位需求的匹配度：「岗位要求3年Java经验，他有2年Java+1年Python——Java深度可能不够」「岗位要求带过5人以上团队，他只带过2人——管理经验可能不足」。Si擅长发现「看起来很厉害但其实不对口」的候选人。' }
+    ],
+    'HRBP': [
+      { title: '制度「执行监督」', content: '确保各项HR制度在业务团队中被正确执行：绩效考核是否按时完成？晋升流程是否符合标准？调薪是否有完整的审批记录？发现偏差及时纠正。Si是HR政策的「落地检察官」——制度写在纸上只是纸，被执行了才有价值。' },
+      { title: '「典型案例」档案积累', content: '建立典型案例档案：优秀晋升案例（为什么他能晋升？关键能力是什么？）、典型绩效改进案例（从C到B的路径是什么？）、典型劳动争议案例（争议焦点是什么？如何处理的？）。Si的案例库让未来的决策有依据——「上次类似情况我们是怎么处理的？」' },
+      { title: '流程「合规审计」', content: '定期检查招聘、调薪、晋升等流程是否符合公司规定和法律法规。比如「劳动合同是否按时签署？」「社保缴纳基数是否正确？」「离职补偿是否按标准计算？」Si的严谨是HR的护身符——一个合规漏洞，可能给公司带来数十万的法律风险。' }
+    ],
+    'SSC': [
+      { title: '「标准化」流程优化', content: '把每个服务流程标准化、文档化：入职需要哪5个步骤？每步由谁负责？标准时效是多少？确保不同HR提供的服务质量一致。Si的「可复制性」是SSC规模化服务的基石——标准化不是僵化，而是让服务在人数增长时质量不下降。' },
+      { title: '「数据档案」管理', content: '建立完善的员工档案和数据管理系统：入职资料、合同、绩效记录、培训记录、奖惩记录等。确保信息准确、完整、可追溯。Si相信「好的数据管理是高质量服务的前提」——当员工咨询历史问题时，你能30秒内调出完整记录，体验差距是巨大的。' },
+      { title: '「FAQ」知识沉淀', content: '把高频问题和解决方案整理为FAQ和知识库：「年假怎么计算？」「异地社保怎么转移？」「公积金提取需要什么材料？」让员工80%的问题不用找HR就能解决。Si让组织经验不因人员流动而流失——新HR来了，看FAQ就能快速上手。' }
+    ],
+    '企业文化': [
+      { title: '「传统仪式」守护', content: '守护那些承载集体记忆的传统仪式：入职周年手写卡片、项目里程碑庆祝、年度「感恩墙」、离职员工的「毕业礼」。Si让文化有「根」可寻——当员工知道「这家公司重视什么传统」，他们就知道「这家公司是什么样的人」。传统不是守旧，是身份认同的锚点。' },
+      { title: '「历史故事」系统整理', content: '系统整理企业发展史上的关键故事和重要人物：创业初期的艰难、第一个大客户的故事、危机时刻的决策、关键技术的突破。用纪录片、内刊、文化墙等形式保存和传播。Si相信：知道历史，才有身份认同——当新员工了解「公司是怎么走到今天的」，他会更珍惜自己参与的未来。' },
+      { title: '「文化合规」把关', content: '确保各项文化活动符合公司价值观，不传播与公司文化相悖的内容。比如「团建活动不能出现过度饮酒强迫」「竞赛活动不能鼓励恶性竞争」「内部宣传不能有性别/地域歧视」。Si是文化的「质量把关人」——文化活动如果违背了价值观本身，就是在摧毁文化。' }
+    ]
+  },
+  'Se': {
+    '团队Leader': [
+      { title: '「走动式管理」——出现在该出现的地方', content: '不只看报表，每天花20分钟在团队办公区走动：看看谁在专注、谁在讨论、谁看起来卡住了。当场发现问题、当场解决：「这个接口报错我看看…哦，参数格式不对，改这里就行。」Se的Leader出现在需要出现的地方——员工感到「老板在场」比「老板在群里」更有力量。' },
+      { title: '「即时反馈」文化', content: '看到好的行为当场表扬：「小王，你刚才和客户的沟通方式很专业，特别是那个追问——继续保持。」看到问题当场指出：「小李，这个代码的异常处理漏了一个边界情况，现在改一下，我等你。」Se相信反馈的时效性比完美性更重要——「现在说」比「等考核时说」有效十倍。' },
+      { title: '「实战演练」替代长会', content: '少开长会，多做实战演练：销售团队现场模拟客户拜访（你扮演客户，我扮演销售，现在就开始），技术团队现场debug一个真实故障。Se的学习发生在「做」中，而非「听」中——一场30分钟的实战演练，比两小时的理论培训更有效。' }
+    ],
+    '高管': [
+      { title: '「一线感知」决策', content: '每月至少一次，亲自到业务一线走走：去客服中心听一通客户电话，去仓库看一次发货流程，去门店做一次神秘顾客。感受真实的业务脉搏——系统里的数字是「结果」，一线的声音是「原因」。Se的高管不做「办公室里听汇报」的决策——耳朵贴近地面，才能听到真相。' },
+      { title: '危机「即时响应」', content: '当突发危机出现时（如系统宕机、客户投诉升级、负面舆情爆发），Se能快速评估现场状况、调动资源、做出决断：「现在最重要的是恢复服务→让技术团队全力抢修→让客服准备统一话术→让PR准备声明→我亲自给客户打电话道歉。」在混乱中，Se的「当下行动力」是最稀缺的领导力。' },
+      { title: '「身体体验」产品打磨', content: '亲自体验公司的产品/服务流程：匿名下单一次、打一次客服电话、走一遍退货流程。从感官层面发现体验痛点：「这个页面加载太慢了，用户3秒内就会流失」「客服电话等待音乐太难听了，让人更烦躁」「退货流程需要填5个字段，太麻烦了」。Se的高管用「身体」而非「大脑」做产品——自己不爽的地方，用户一定也不爽。' }
+    ],
+    '导师': [
+      { title: '「现场跟岗」辅导', content: '不只坐在会议室里聊，而是跟着学员到现场：看他怎么和客户沟通、怎么写代码、怎么做汇报。观察后当场给反馈：「你刚才那个开场很好，但如果能在第30秒就提到客户关心的数据，效果会翻倍。」Se的辅导是「在战场上教打仗」——学员在真实场景中犯错、修正、成长。' },
+      { title: '「我做你看」即时示范', content: '"我做你看 → 你做我看 → 即时纠正"。比如教谈判技巧：先示范一次完整的客户谈判（学员观察）→然后让学员试一次（你观察）→当场指出：「你刚才那个让步太早了，下次可以先问「如果我能做到，您能给我什么回报？」」Se相信最好的学习方式是模仿和即时反馈——「做完立刻知道对错」比「下周再Review」有效得多。' },
+      { title: '「感官体验」学习设计', content: '为学员创造丰富的感官学习体验：动手操作（搭建一个真实环境）、角色扮演（模拟客户投诉场景）、实地考察（去客户现场观察）。Se型学员（尤其是新人）需要「感觉到」才能「理解到」——坐在会议室里听讲，他们可能会睡着；但让他们动手做一次，他们会记住一辈子。' }
+    ],
+    '讲师': [
+      { title: '「沉浸式」体验课堂', content: '让学员在课堂上直接操作、模拟、演练：讲销售技巧时，现场两两配对模拟客户拜访；讲项目管理时，现场用便利贴做一个项目看板；讲数据分析时，现场打开真实数据集做分析。Se的课堂是「游乐场」，不是「报告厅」——学员在「做」中学会，而不是在「听」中记住。' },
+      { title: '「多感官」刺激设计', content: '用实物道具、现场演示、视频、音乐、甚至气味等多种感官元素丰富课堂体验。比如讲「用户体验」时，让学员蒙眼走一遍无障碍通道（感受视障用户的需求）；讲「压力管理」时，播放一段白噪音让学员现场做深呼吸练习。Se相信「调动越多的感官，记忆越深刻」——多重感官编码的信息，回忆起来更容易。' },
+      { title: '「即时实战」任务', content: '课堂上讲完后，立刻让学员用刚学的方法解决一个真实问题：「现在用刚才学的谈判框架，和旁边的同学模拟一次加薪谈判，5分钟后我们现场点评。」Se的「即时gratification」是最佳学习动力——学员当场看到「我学会了、我能用了」，这种成就感会驱动他们持续学习。' }
+    ],
+    '面试官': [
+      { title: '「实操技能」现场测试', content: '设计实际操作测试：让销售候选人现场模拟一次5分钟的产品推介（你扮演客户），让设计师现场30分钟做一个草图，让工程师现场写一段代码解决一个具体问题。Se不看「说得多好」，看「做得怎样」——实际操作的15分钟，比30分钟的口头问答更能暴露真实能力。' },
+      { title: '「压力情境」即时反应评估', content: '在面试中制造轻微压力情境：突然打断候选人的回答（「等一下，你说的这个数据有依据吗？」）、质疑他的观点（「如果我是你的客户，我会觉得这个方案不够有说服力」）。观察候选人的即时反应：是慌乱、防御、还是能冷静应对？Se能识别「纸上谈兵」型候选人——真正有能力的人，在压力下依然能思考。' },
+      { title: '「环境感知」细节观察', content: '注意候选人在面试环境中的细节表现：是否注意整洁（文件是否整理好）、是否能快速适应陌生环境（进房间后是否自然落座）、是否留意周围（是否注意到墙上的公司文化海报）。Se相信「小事见真章」——细节上的本能反应，往往比准备好的答案更真实。' }
+    ],
+    'HRBP': [
+      { title: '「一线走访」真实调研', content: '每月至少两次，不带笔记本、不约会议室，直接走到业务现场：在工位区站一会儿，听听团队在讨论什么；午餐时坐在员工旁边，聊聊「最近忙什么」。Se的HRBP不是「坐办公室的顾问」，而是「走动中的政委」——员工在放松状态下的闲聊，比正式访谈真实100倍。' },
+      { title: '员工问题「马上办」', content: '员工遇到问题（如系统权限开不了、报销卡住了、对绩效结果有疑问），Se能快速响应、当场协调资源、给出明确答复：「我打个电话给IT，10分钟后给你回复」「这个问题我需要查一下，今天下午5点前一定给你结果」。在HR服务中，「马上办」比「研究后办」更能赢得信任——员工不在乎答案多完美，在乎的是「你在乎我」。' },
+      { title: '活动「体验感」设计', content: '策划团建、培训等活动时，注重参与者的实际体验：场地是否舒适（椅子硬不硬、空调冷不冷）、节奏是否合适（有没有长时间坐着的疲劳感）、互动感是否足够（有没有让每个人都参与进来的环节）。Se让活动「好玩」而非「完成任务」——员工记住的不是活动形式，而是「那次活动让我很开心」。' }
+    ],
+    'SSC': [
+      { title: '「第一时间」响应承诺', content: '追求即时响应：电话咨询响铃3声内接起、线上咨询30秒内回复、紧急问题2小时内给答复、非紧急问题24小时内给方案。Se的速度感是SSC服务口碑的关键——员工不在乎你多热情，在乎的是「我打电话时，有人在」。' },
+      { title: '「走一遍」流程体验', content: '从用户视角亲自走一遍每个流程：申请公积金需要点几次？每一步的指引清楚吗？如果填错了有提示吗？走完一遍后记录「卡顿点」：「第3步的说明文字太长了，应该精简」「第5步需要上传的材料清单不清晰，容易漏传」。Se用「身体」测试流程——自己觉得不顺的地方，用户一定也觉得不顺。' },
+      { title: '「线下触点」温度设计', content: '在自助服务之外，保留高质量的线下服务触点：温馨的接待区（有绿植、有咖啡、有舒适的沙发）、面对面的咨询服务（复杂问题可以预约「真人解答」）、甚至一个小型「员工休息角」。Se让员工感受到「真人」的温度——系统解决效率问题，真人解决情感问题。' }
+    ],
+    '企业文化': [
+      { title: '「五感氛围」营造', content: '通过办公空间设计营造可感知的文化氛围：色彩（墙面用公司品牌色）、音乐（前台播放轻松的背景音乐）、香氛（会议室用淡雅的香薰）、灯光（避免刺眼的白炽灯）。文化周边：入职礼包里的定制T恤、周年纪念徽章、印有价值观的笔记本。Se让文化「看得见、摸得着、闻得到」——感官记忆比文字记忆持久得多。' },
+      { title: '「身体参与」体验式活动', content: '设计需要身体参与的文化活动：户外拓展（团队协作挑战）、公益跑（为慈善筹款同时增强团队凝聚力）、团队烹饪（分工合作做一顿饭）、甚至公司菜园（各部门认领一块地种菜）。Se让员工在「做」中体验价值观——当销售和研发一起搭帐篷、一起做饭，他们之间的墙就塌了。' },
+      { title: '「即时互动」传播', content: '在内部平台发起即时互动：午餐时间的「快闪话题」（「今天最让你骄傲的一个工作瞬间是什么？」）、即时投票（「下次团建想去哪里？A.户外 B.室内 C.旅游」）、现场问答（高管在线1小时回答任何问题）。Se让文化传播有「当下感」和「参与感」——员工感到「我的声音被听到了」，而不是「又一条我不用读的通知」。' }
+    ]
+  }
+};
+const SCENE_TIPS_GENERAL = {
+  'Fe': [
+    { title: '真诚连接的力量', content: '无论身处什么岗位，Fe的核心价值在于「让人感受到被看见」。日常工作中，多一句「你最近怎么样？」的关心、会议中先听听别人的感受再推进议程、跨部门协作时主动换位思考——这些看似微小的举动，日积月累会形成你独特的人际影响力。Fe型人不靠职位驱动他人，而靠真诚赢得信任。' },
+    { title: '情绪协调的通用心法', content: '当团队氛围紧张或跨部门出现摩擦时，试着做「翻译官」：不是判断谁对谁错，而是帮双方表达各自的真实需求。「你的着急是因为担心进度，他的坚持是因为在意质量——其实你们都想把事做好。」这种「把对立翻译成共同目标」的能力，在任何岗位都是稀缺资产。' },
+    { title: '温暖的推动力', content: '推动事情时，Fe的方式是「先有关系，再谈事情」。无论是向上汇报、平行协调还是向下布置任务，先建立人的连接，再进入事的内容。一句「我知道这会增加你的工作量，但…」比「这个任务明天必须交」更容易获得真正的配合。温暖不是软弱，是Fe特有的影响力杠杆。' }
+  ],
+  'Fi': [
+    { title: '忠于内心的决策锚点', content: 'Fi型人在任何岗位都需要一个「内心罗盘」——知道自己不可妥协的原则是什么。当面临灰色地带决策时，问自己：「这件事做完后，我晚上能坦然面对自己吗？」这个简单的自我对话，能帮你在复杂环境中始终保持一致性和 integrity。Fi的底气来自「我清楚自己是谁」。' },
+    { title: '深度共情的通用方式', content: 'Fi的深度理解力不限于特定场景。无论是面对客户、同事还是下属，先放下「解决问题」的冲动，花几分钟真正倾听：「你现在的感受是什么？」「这件事对你意味着什么？」Fi的共情不是技巧，是「我愿意走进你的世界」的真诚——这种连接在任何人际关系中都极其珍贵。' },
+    { title: '把特质变成优势', content: 'Fi型人常有的「敏感」「理想主义」「完美主义」，在不适合的环境里会被视为缺点。关键是找到能让这些特质发光的场景：敏感让你捕捉到别人忽略的信号，理想主义让你在平庸中坚持追求卓越，完美主义让你交付超出预期的作品。Fi的成长路径不是改变自己，而是找到「欣赏你本来样子」的舞台。' }
+  ],
+  'Te': [
+    { title: '目标拆解的通用框架', content: '无论管团队还是做个人项目，Te的通用能力是把「大目标」拆成「可执行的下一步」。拿到一个任务时，先问：最终结果是什么？有哪些关键里程碑？每个里程碑的验收标准是什么？谁负责什么？什么时间完成？这套「目标→路径→节点→标准→责任人→时间」的六步框架，在任何岗位都能提升你的执行能见度。' },
+    { title: '效率优化的日常习惯', content: 'Te型人天生对「浪费」敏感。每周花15分钟做一次个人效率审计：哪些事占了我80%的时间但只产生20%的价值？哪些流程可以简化或自动化？哪些会议可以取消或缩短？Te的竞争力来自「同样的时间，我产出更多」——这种习惯一旦养成，会让你在任何岗位上都成为「靠谱的人」。' },
+    { title: '用结果说话的影响力', content: 'Te的核心影响力来自「我能把事情做成」。在向他人争取资源或推动协作时，用数据说话：「如果按这个方案执行，预计能节省X小时/提升Y%效率/降低Z成本。」Te的逻辑是「方案本身有说服力」，不需要靠人情或职位施压。培养这种「结果导向」的思维模式，是Te型人最通用的进阶路径。' }
+  ],
+  'Ti': [
+    { title: '第一性原理思考法', content: 'Ti型人在任何岗位都可以通过「回到本质」来建立优势。面对复杂问题时，问自己三个问题：1. 我们要解决的根本问题是什么？2. 当前方案是基于什么假设？3. 如果假设不成立，还有别的路径吗？这种「剥洋葱式」的思考，能帮你在信息混乱时保持清醒，在众人盲从时找到真正的解法。' },
+    { title: '构建个人知识体系的复利', content: 'Ti的长线竞争力来自「系统化认知」而非「碎片化信息」。每学一个新概念，就问自己：它和我已知的哪个知识有关联？它属于哪个更大的知识模块？它能解决什么类型的问题？长期积累下来，你会形成一张「知识网络」——遇到新问题时，能快速定位到已有的思维模型，举一反三。' },
+    { title: '独立判断的定力', content: 'Ti型人最大的价值是在「人云亦云」的环境中保持独立思考。当团队达成共识时，敢于问：「这个共识的逻辑前提是什么？有没有被忽略的反例？」当然，独立判断不等于固执己见——Ti的高级状态是「我先自己推演一遍，再决定是坚持还是调整」。这种思维定力，在信息爆炸的时代尤为稀缺。' }
+  ],
+  'Ni': [
+    { title: '趋势预判的日常训练', content: 'Ni的能力不是玄学，是可以训练的「模式识别」肌肉。每天问自己：「最近行业里有哪些微小的变化？如果它们持续放大，6个月后会变成什么样？」「我观察到的这些碎片信息，有没有可能指向同一个趋势？」Ni型人要保持这种「在信号还弱时就捕捉到方向」的敏感度——这是战略思维最底层的燃料。' },
+    { title: '化繁为简的穿透力', content: 'Ni的核心能力是从纷繁复杂中看到「那个本质」。无论是读一份长篇报告、参加一场冗长会议，还是面对一个混乱项目，训练自己用一句话概括：「这件事真正要解决的是什么？」当团队陷入细节争论时，Ni型人能拔出来指方向——这种「穿透迷雾」的能力，在任何岗位都是领导力。' },
+    { title: '愿景驱动的内在动力', content: 'Ni型人需要「远方有画面」才能全情投入。如果当前工作让你感到倦怠，试着为自己描绘一个更大的图景：「三年后，我希望在这个领域成为什么样的人？我现在做的哪件事是在为那个画面铺路？」Ni的动力来自「我知道这条路通向哪里」——有方向感的人，不容易被短期的困难击倒。' }
+  ],
+  'Ne': [
+    { title: '跨界联想的创新杠杆', content: 'Ne的最大天赋是「在不同领域之间建立联系」。遇到瓶颈时，刻意练习跨界思考：「这个问题，如果放在教育/医疗/游戏行业，他们会怎么解决？」「自然界中有没有类似的现象可以借鉴？」创新往往来自「把A行业的解法用在B行业」——Ne型人是天生的「知识搬运工和搅拌机」。' },
+    { title: '探索可能性的开放心态', content: 'Ne型人最怕的不是失败，而是「只有一种答案」。面对任何问题时，强迫自己列出至少3种不同解法——哪怕其中两种看起来荒谬。很多时候，「荒谬方案」里藏着真正的突破口。Ne的竞争力来自「别人看到死胡同时，我看到三条新路」——这种思维弹性，在变化越快的行业越值钱。' },
+    { title: '多元视角的包容力', content: 'Ne的天然优势是能看到一个问题的多个面向。在团队协作中，做那个「帮大家看到不同角度」的人：「如果我们从客户视角看…从竞品视角看…从3年后的视角看…」Ne不是和稀泥，而是拓宽讨论的空间——当一个团队习惯了「还有别的可能吗？」的思考方式，创新的土壤就培养出来了。' }
+  ],
+  'Si': [
+    { title: '经验资产的系统积累', content: 'Si型人的核心竞争力是「我记得住过去，所以我不重复交学费」。养成记录和复盘的习惯：每完成一个项目，花10分钟写下「这次做对了什么？踩了什么坑？下次应该注意什么？」存入个人知识库。长期积累下来，你会拥有别人无法复制的「经验资产」——同样的场景，你能比别人更快做出更稳妥的判断。' },
+    { title: '细节把控的专业形象', content: 'Si对细节的敏感是专业度的放大器。无论是写邮件、做汇报还是交付文档，多花5分钟检查格式、数据和措辞——这些细节上的严谨，会让接收者感到「这个人靠谱」。Si型人不需要靠华丽的创意取胜，靠「 consistently reliable 」就能建立长期的职业信誉。' },
+    { title: '稳定节奏的持续输出', content: 'Si型人最适合「稳扎稳打」的节奏。不要羡慕别人的爆发力，找到自己的可持续速度：每天固定时间做最重要的工作、建立可重复的工作SOP、在舒适区的边缘小步扩展。Si的长线优势来自「不追求单次惊艳，追求长期稳定」——复利效应会让你的积累在三年后远超同龄人。' }
+  ],
+  'Se': [
+    { title: '即时行动的执行优势', content: 'Se型人最强大的地方是「想到就做」。当其他人还在分析、讨论、犹豫时，你已经动手了。培养这个优势：接到任务后给自己设一个「5分钟启动规则」——不管准备得怎样，先做5分钟。很多拖延不是因为难，而是因为启动阻力。Se的「行动力」是最稀缺的职场竞争力之一。' },
+    { title: '感官敏锐的问题捕捉', content: 'Se对当下的敏感让你能捕捉到别人忽略的信号：会议中某人的微表情、产品体验中某个卡顿的细节、客户语气里微妙的不满。训练自己「在场」——不只听对方说什么，还感受氛围、观察细节、体会情绪。Se的直觉来自「我全情投入在这个当下」——这种敏锐度在需要快速判断的场景中价值连城。' },
+    { title: '实战中学习的最短路径', content: 'Se型人最大的学习方式是「在战争中学习战争」。与其花两周研究理论，不如先花两天做一个粗糙的 prototype，然后在反馈中迭代。Se的成长曲线不是「先学后用」，而是「边用边学」——快速试错、快速修正、快速积累实战经验。这种学习风格在变化快的行业里，往往比「厚积薄发」更高效。' }
+  ]
+};
+
+const QUESTIONS = [
+  {id:1,dim:'ei',text:'周末放松时，你更倾向于：',a:'约朋友聚会或参加社交活动',b:'独自在家看书或做个人爱好',aVal:1,bVal:-1},
+  {id:2,dim:'ei',text:'在团队讨论中，你通常：',a:'边说边想，在交流中理清思路',b:'先默默思考，有成熟想法再发言',aVal:1,bVal:-1},
+  {id:3,dim:'ei',text:'认识新同事时，你一般：',a:'主动自我介绍并开启话题',b:'等对方先开口，保持礼貌距离',aVal:1,bVal:-1},
+  {id:4,dim:'ei',text:'工作疲惫时，你更习惯通过什么恢复：',a:'找人聊天或外出社交',b:'独处安静一段时间',aVal:1,bVal:-1},
+  {id:5,dim:'ei',text:'在大型聚会上，你通常：',a:'兴奋且能与多人交流',b:'很快感到消耗，倾向于小圈子深聊',aVal:1,bVal:-1},
+  {id:6,dim:'ei',text:'你更享受的工作状态是：',a:'频繁与客户/同事互动协作',b:'有独立空间专注完成任务',aVal:1,bVal:-1},
+  {id:7,dim:'ei',text:'面对一个复杂问题，你更倾向于：',a:'召集讨论，集思广益',b:'自己深入研究，独立思考',aVal:1,bVal:-1},
+  {id:8,dim:'ei',text:'在社交场合中，你通常是：',a:'气氛的带动者，喜欢活跃场面',b:'观察者，喜欢深度的一对一交流',aVal:1,bVal:-1},
+  {id:9,dim:'ei',text:'长时间的独处会让你感到：',a:'有点闷，想找人说话',b:'舒适自在，能量充沛',aVal:1,bVal:-1},
+  {id:10,dim:'ei',text:'你更倾向于被描述为：',a:'外向健谈、乐于分享',b:'内敛沉稳、善于倾听',aVal:1,bVal:-1},
+  {id:11,dim:'sn',text:'学习新技能时，你更偏好：',a:'从具体操作和实例入手，边做边学',b:'先理解原理和整体框架，再实践',aVal:1,bVal:-1},
+  {id:12,dim:'ei',text:'开会时，你更习惯于：',a:'即时发言，在表达中完善观点',b:'先听别人说，整理后再补充',aVal:1,bVal:-1},
+  {id:13,dim:'sn',text:'描述一件事时，你习惯：',a:'按照实际发生的顺序，讲清细节',b:'直接点出核心意义和可能性',aVal:1,bVal:-1},
+  {id:14,dim:'sn',text:'你更信任：',a:'过往经验验证过的可靠方法',b:'新颖创意带来的突破性思路',aVal:1,bVal:-1},
+  {id:15,dim:'sn',text:'看一部电影，你更关注：',a:'情节细节、画面质感、台词逻辑',b:'隐喻象征、主题深度、未来启示',aVal:1,bVal:-1},
+  {id:16,dim:'sn',text:'工作中遇到问题时，你通常：',a:'回顾类似情况的处理经验',b:'跳出常规，寻找全新解决方案',aVal:1,bVal:-1},
+  {id:17,dim:'sn',text:'你更欣赏的人是：',a:'脚踏实地、注重实际成果的人',b:'富有远见、善于想象创新的人',aVal:1,bVal:-1},
+  {id:18,dim:'sn',text:'计划旅行时，你更看重：',a:'确定的行程、酒店、交通安排',b:'旅行中的未知发现和随机遇见',aVal:1,bVal:-1},
+  {id:19,dim:'sn',text:'阅读报告时，你更注意：',a:'具体数据、事实和可量化的结果',b:'趋势走向、模式规律和发展预测',aVal:1,bVal:-1},
+  {id:20,dim:'sn',text:'你更认同的说法是：',a:'眼见为实，事实胜于雄辩',b:'直觉往往比表象更接近真相',aVal:1,bVal:-1},
+  {id:21,dim:'tf',text:'做重要决定时，你更依赖：',a:'逻辑分析、利弊权衡和客观标准',b:'个人价值观、对他人的影响和内心感受',aVal:1,bVal:-1},
+  {id:22,dim:'tf',text:'朋友向你倾诉烦恼，你更倾向于：',a:'帮他分析问题，提供解决建议',b:'先给予情感支持和理解陪伴',aVal:1,bVal:-1},
+  {id:23,dim:'tf',text:'评价一个方案时，你更看重：',a:'效率、可行性和结果导向',b:'团队和谐、成员参与感和公平性',aVal:1,bVal:-1},
+  {id:24,dim:'tf',text:'在冲突中，你更可能：',a:'坚持自己认为正确的立场，据理力争',b:'寻求双方都能接受的折中方案',aVal:1,bVal:-1},
+  {id:25,dim:'tf',text:'你更认同的管理风格是：',a:'目标明确、奖罚分明、以结果说话',b:'关心成长、注重氛围、以人为本',aVal:1,bVal:-1},
+  {id:26,dim:'tf',text:'听到一个感人故事时，你更可能：',a:'分析故事背后的因果逻辑',b:'代入角色，感受情绪共鸣',aVal:1,bVal:-1},
+  {id:27,dim:'tf',text:'团队合作中，当效率与成员感受冲突时：',a:'优先保证任务按时高质量完成',b:'优先照顾团队情绪和成员关系',aVal:1,bVal:-1},
+  {id:28,dim:'tf',text:'你更自豪的个人特质是：',a:'理性冷静、判断精准',b:'善解人意、富有同理心',aVal:1,bVal:-1},
+  {id:29,dim:'tf',text:'面对批评，你更倾向于：',a:'分析批评是否合理，有则改之',b:'先感受情绪，需要时间消化',aVal:1,bVal:-1},
+  {id:30,dim:'tf',text:'选择职业时，你更优先考虑：',a:'薪资、发展前景和理性规划',b:'兴趣契合、工作意义和内心热爱',aVal:1,bVal:-1},
+  {id:31,dim:'jp',text:'日常工作/学习中，你更倾向：',a:'提前制定计划，按清单有序推进',b:'灵活应变，根据当下状态调整安排',aVal:1,bVal:-1},
+  {id:32,dim:'jp',text:'截止日期临近时，你通常：',a:'早已提前完成，留出检查时间',b:'在压力下效率更高，卡点完成',aVal:1,bVal:-1},
+  {id:33,dim:'jp',text:'你的桌面/房间通常：',a:'整洁有序，每样东西有固定位置',b:'随性自然，虽然乱但自己找得到',aVal:1,bVal:-1},
+  {id:34,dim:'jp',text:'面对突如其来的变化，你：',a:'需要一点时间重新规划适应',b:'兴奋，觉得新机会来了',aVal:1,bVal:-1},
+  {id:35,dim:'jp',text:'做旅行攻略时，你：',a:'详细规划每日行程和备选方案',b:'定个大方向，到了再说',aVal:1,bVal:-1},
+  {id:36,dim:'jp',text:'你更享受的状态是：',a:'任务完成、清单清零的确定感',b:'保持开放、随时有新选项的灵活感',aVal:1,bVal:-1},
+  {id:37,dim:'jp',text:'项目中，你更擅长：',a:'把控节点、推进执行、确保落地',b:'发散创意、发现机会、灵活调整',aVal:1,bVal:-1},
+  {id:38,dim:'jp',text:'对于规则和流程，你通常：',a:'认为有助于高效协作，愿意遵守',b:'觉得可能限制创新，视情况调整',aVal:1,bVal:-1},
+  {id:39,dim:'jp',text:'面对临时打乱的工作安排，你：',a:'感到不适，希望尽快恢复原有节奏',b:'容易适应，顺势调整即可',aVal:1,bVal:-1},
+  {id:40,dim:'jp',text:'你更认同的说法是：',a:'凡事预则立，不预则废',b:'船到桥头自然直，随机应变',aVal:1,bVal:-1},
+];
+
+var PER_PAGE = 5;
+var TOTAL_PAGES = Math.ceil(QUESTIONS.length / PER_PAGE);
+var currentPage = 0;
+var answers = {};
+var userResult = null;
+var selectedRole = '';
+var unlocked = false;
+
+function getEl(id){ return document.getElementById(id); }
+
+// 纯前端模式，无需后端API
+const API_BASE = '';
+
+function loadData(){
+  try {
+    var raw = localStorage.getItem('mbti_embrace_data') || '[]';
+    var data = JSON.parse(raw);
+    if (Array.isArray(data) && data.length > 0) {
+      var d = data[data.length - 1];
+      if(d.answers) answers=d.answers; if(d.result) userResult=d.result; if(d.nickname) state.nickname=d.nickname; if(d.role) selectedRole=d.role; if(d.submitted) submitted=true;
+    } else if (data && data.answers) {
+      answers=data.answers; userResult=data.result; state.nickname=data.nickname; selectedRole=data.role;
+    }
+  }catch(e){}
+}
+
+function saveData() {
+  try {
+    if (!userResult || !state.nickname) {
+      console.warn('saveData skipped: userResult=' + !!userResult + ', nickname=' + state.nickname);
+      return;
+    }
+    if(submitted || isSubmitting){
+      console.log('Already submitted or submitting in progress, skipping duplicate');
+      return;
+    }
+    isSubmitting = true;
+    var record = {
+      id: Date.now(),
+      nickname: state.nickname,
+      type: userResult.type,
+      pct: userResult.pct,
+      role: selectedRole || '',
+      timestamp: new Date().toISOString(),
+      answers: answers,
+      submitted: true
+    };
+    // 本地存储
+    var stored = JSON.parse(localStorage.getItem('mbti_records') || '[]');
+    stored.push(record);
+    localStorage.setItem('mbti_records', JSON.stringify(stored));
+    submitted = true;
+    isSubmitting = false;
+    console.log('测评数据已保存到本地，ID=' + record.id);
+    // 自动下载JSON备份
+    downloadJSON(record, 'MBTI测评_' + state.nickname + '_' + userResult.type + '.json');
+  } catch (e) {
+    isSubmitting = false;
+    console.error('saveData error:', e);
+  }
+}
+
+function submitRole(){
+  if(!userResult || !state.nickname || !selectedRole || isSubmitting){
+    console.warn('submitRole skipped: missing data or already submitting');
+    return;
+  }
+  isSubmitting = true;
+  var record = {
+    id: Date.now(),
+    nickname: state.nickname,
+    type: userResult.type,
+    pct: userResult.pct,
+    role: selectedRole,
+    timestamp: new Date().toISOString(),
+    answers: answers,
+    submitted: true
+  };
+  // 本地存储
+  var stored = JSON.parse(localStorage.getItem('mbti_records') || '[]');
+  stored.push(record);
+  localStorage.setItem('mbti_records', JSON.stringify(stored));
+  isSubmitting = false;
+  console.log('Role data saved locally, ID=' + record.id);
+}
+
+function downloadJSON(data, filename){
+  var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function setText(el, text){
+  if(typeof el === 'string') el = getEl(el);
+  if(el) el.textContent = text;
+}
+
+function createEl(tag, cls, text){
+  var el = document.createElement(tag);
+  if(cls) el.className = cls;
+  if(text !== undefined) el.textContent = text;
+  return el;
+}
+
+function render(){
+  try {
+    var app = getEl('app');
+    app.innerHTML = '';
+    if(state.page === 'welcome') renderWelcome(app);
+    else if(state.page === 'mindset') renderMindset(app);
+    else if(state.page === 'test') renderTest(app);
+    else if(state.page === 'result') renderResult(app);
+    else if(state.page === 'role') renderRole(app);
+    else if(state.page === 'insight') renderInsight(app);
+  } catch (e) {
+    console.error('render error:', e);
+    alert('页面渲染出错: ' + (e.message || e));
+  }
+}
+
+function renderWelcome(app){
+  var card = createEl('div', 'card anim-fade welcome-wrap');
+  var emoji = createEl('div', 'welcome-emoji anim-float');
+  emoji.textContent = '🌸';
+  var h1 = createEl('h1', 'welcome-title');
+  h1.textContent = '拥抱不完美的自己';
+  var sub = createEl('p', 'welcome-sub');
+  sub.textContent = 'MBTI 专业版人格测评 · 40题迫选';
+  var note = createEl('div', 'welcome-note');
+  note.innerHTML = '每个人都有光与影。这场测评不是要把你塞进某个「标准模板」，而是帮你在真实的职场角色里——<strong>做自己，同时做得更好</strong>。';
+  var wrap = createEl('div', 'input-wrap');
+  var label = createEl('label', '');
+  label.textContent = '第一步：给自己取个花名';
+  var input = createEl('input', '');
+  input.type = 'text';
+  input.id = 'nicknameInput';
+  input.placeholder = '例如：小太阳、追风者...';
+  input.maxLength = 12;
+  wrap.appendChild(label);
+  wrap.appendChild(input);
+  var btn = createEl('button', 'btn');
+  btn.textContent = '开始探索';
+  btn.onclick = startTest;
+  card.appendChild(emoji);
+  card.appendChild(h1);
+  card.appendChild(sub);
+  card.appendChild(note);
+  card.appendChild(wrap);
+  card.appendChild(btn);
+  app.appendChild(card);
+}
+
+function startTest(){
+  var v = getEl('nicknameInput').value.trim();
+  if(!v){ alert('请输入你的花名'); return; }
+  state.nickname = v; state.page='mindset'; render();
+}
+
+function enterTest(){
+  currentPage=0; answers={}; state.page='test'; renderTest(getEl('app'));
+}
+
+function renderMindset(app){
+  app.innerHTML = '';
+  var card = createEl('div', 'card anim-fade mindset-wrap');
+  var emoji = createEl('div', 'mindset-emoji anim-float');
+  emoji.textContent = '🩴';
+  var h2 = createEl('h2', 'mindset-title');
+  h2.textContent = '准备好了吗？';
+  var sub = createEl('p', 'mindset-sub');
+  sub.textContent = '一个友好的提醒';
+  var body = createEl('div', 'mindset-body');
+  body.innerHTML = '建立一个<span class="hl">良好的心态</span>对于MBTI测试来说是非常重要的。你需要在一个<span class="hl">自然</span>、<span class="hl">舒服</span>、<span class="hl">轻松</span>且不会违反你的兴趣的环境里，把自己调整至一个「<span class="hl">穿拖鞋</span>」或是<span class="hl">无拘无束</span>的心情。<br><br>你需要考虑<span class="hl">真正的自己</span>是怎么样的，而不是在工作场景中的「我」、或是压力下的「我」、或是在某个场景中他人所期望中的「我」。';
+  var btnWrap = createEl('div', 'center mt-8');
+  var btn = createEl('button', 'btn');
+  btn.textContent = '我准备好了，开始测试';
+  btn.onclick = enterTest;
+  btnWrap.appendChild(btn);
+  card.appendChild(emoji);
+  card.appendChild(h2);
+  card.appendChild(sub);
+  card.appendChild(body);
+  card.appendChild(btnWrap);
+  app.appendChild(card);
+}
+
+function renderTest(app){
+  app.innerHTML = '';
+  var start = currentPage * PER_PAGE;
+  var end = Math.min(start + PER_PAGE, QUESTIONS.length);
+  var progress = Math.round((currentPage) / TOTAL_PAGES * 100);
+  
+  var card = createEl('div', 'card anim-fade');
+  var pw = createEl('div', 'progress-wrap');
+  var pt = createEl('div', 'progress-track');
+  var pf = createEl('div', 'progress-fill');
+  pf.style.width = progress + '%';
+  pt.appendChild(pf);
+  var ptxt = createEl('div', 'progress-text');
+  ptxt.textContent = '第 ' + (currentPage+1) + ' / ' + TOTAL_PAGES + ' 页';
+  pw.appendChild(pt);
+  pw.appendChild(ptxt);
+  card.appendChild(pw);
+  
+  for(var i=start; i<end; i++){
+    var q = QUESTIONS[i];
+    var sel = answers[q.id];
+    var block = createEl('div', 'q-block');
+    var num = createEl('div', 'q-num');
+    num.textContent = 'Q' + (i+1);
+    var txt = createEl('div', 'q-text');
+    txt.textContent = q.text;
+    var opts = createEl('div', 'opts');
+    
+    var optA = createEl('div', 'opt' + (sel==='a' ? ' sel' : ''));
+    optA.id = 'opt-' + q.id + '-a';
+    var dotA = createEl('div', 'opt-dot');
+    var txtA = createEl('div', 'opt-txt');
+    txtA.textContent = 'A. ' + q.a;
+    optA.appendChild(dotA);
+    optA.appendChild(txtA);
+    optA.onclick = (function(qid){ return function(){ selOpt(qid, 'a'); }; })(q.id);
+    
+    var optB = createEl('div', 'opt' + (sel==='b' ? ' sel' : ''));
+    optB.id = 'opt-' + q.id + '-b';
+    var dotB = createEl('div', 'opt-dot');
+    var txtB = createEl('div', 'opt-txt');
+    txtB.textContent = 'B. ' + q.b;
+    optB.appendChild(dotB);
+    optB.appendChild(txtB);
+    optB.onclick = (function(qid){ return function(){ selOpt(qid, 'b'); }; })(q.id);
+    
+    opts.appendChild(optA);
+    opts.appendChild(optB);
+    block.appendChild(num);
+    block.appendChild(txt);
+    block.appendChild(opts);
+    card.appendChild(block);
+  }
+  
+  var nav = createEl('div', 'nav');
+  if(currentPage > 0){
+    var prevBtn = createEl('button', 'btn btn-secondary btn-small');
+    prevBtn.textContent = '上一页';
+    prevBtn.onclick = prevPg;
+    nav.appendChild(prevBtn);
+  }
+  var nextBtn = createEl('button', 'btn btn-small');
+  nextBtn.textContent = currentPage === TOTAL_PAGES-1 ? '查看结果' : '下一页';
+  nextBtn.onclick = nextPg;
+  nav.appendChild(nextBtn);
+  card.appendChild(nav);
+  app.appendChild(card);
+  window.scrollTo(0,0);
+}
+
+function selOpt(qid, val){
+  answers[qid] = val;
+  var optA = getEl('opt-' + qid + '-a');
+  var optB = getEl('opt-' + qid + '-b');
+  if(optA) optA.className = 'opt' + (val==='a' ? ' sel' : '');
+  if(optB) optB.className = 'opt' + (val==='b' ? ' sel' : '');
+}
+
+function prevPg(){ if(currentPage>0){currentPage--; renderTest(getEl('app'));} }
+
+function nextPg(){
+  try {
+    var start = currentPage * PER_PAGE;
+    var end = Math.min(start + PER_PAGE, QUESTIONS.length);
+    for(var i=start; i<end; i++){
+      if(!answers[QUESTIONS[i].id]){ alert('请完成本页所有题目'); return; }
+    }
+    if(currentPage < TOTAL_PAGES-1){ currentPage++; renderTest(getEl('app')); }
+    else{ calcResult(); state.page='result'; render(); }
+  } catch (e) {
+    console.error('nextPg error:', e);
+    alert('结果生成时出错: ' + (e.message || e));
+  }
+}
+
+function calcResult(){
+  var scores = {ei:0, sn:0, tf:0, jp:0};
+  var dimCounts = {ei:0, sn:0, tf:0, jp:0};
+  for(var i=0; i<QUESTIONS.length; i++){
+    var q = QUESTIONS[i];
+    dimCounts[q.dim]++;
+    var ans = answers[q.id];
+    if(!ans) continue;
+    if(ans === 'a') scores[q.dim] += q.aVal;
+    else scores[q.dim] += q.bVal;
+  }
+  var pct = {};
+  for(var dim in scores){
+    var s = scores[dim]; var count = dimCounts[dim];
+    pct[dim] = Math.max(0, Math.min(100, Math.round(((s+count)/(count*2))*100)));
+  }
+  var type = (pct.ei>=50 ? 'E' : 'I') + (pct.sn>=50 ? 'S' : 'N') + (pct.tf>=50 ? 'T' : 'F') + (pct.jp>=50 ? 'J' : 'P');
+  var issues = [];
+  var map = {a:1, b:-1};
+  if(answers[2] && answers[12] && map[answers[2]] !== map[answers[12]]) issues.push('能量导向维度（E/I）作答存在波动');
+  if(answers[31] && answers[39] && map[answers[31]] !== map[answers[39]]) issues.push('生活方式维度（J/P）作答存在波动');
+  userResult = {scores: scores, pct: pct, type: type, validityIssues: issues};
+}
+
+function renderResult(app){
+  // 自动提交测评结果到管理端（无需用户手动点击）
+  if(!submitted && state.nickname && userResult && userResult.type){
+    saveData();
+  }
+
+  var res = userResult;
+  var info = MBTI_PROFILE[res.type];
+  var card = createEl('div', 'card anim-fade');
+  
+  var hdr = createEl('div', 'res-header');
+  var typeCode = createEl('div', 'res-type');
+  typeCode.textContent = res.type;
+  var typeName = createEl('div', 'res-name');
+  typeName.textContent = info.name;
+  var tagline = createEl('div', 'res-tagline');
+  tagline.textContent = info.tagline;
+  hdr.appendChild(typeCode);
+  hdr.appendChild(typeName);
+  hdr.appendChild(tagline);
+  card.appendChild(hdr);
+  
+  if(res.validityIssues.length > 0){
+    var warn = createEl('div', '');
+    warn.style.cssText = 'background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;border-radius:12px;padding:14px 18px;font-size:13px;margin-bottom:20px;';
+    warn.innerHTML = '<strong>效度提示：</strong>' + res.validityIssues.join('；') + '。建议心态平稳时重测。';
+    card.appendChild(warn);
+  }
+  
+  // Axis visualization - preference clarity
+  var axisTitle = createEl('div', 'axis-section-title');
+  axisTitle.textContent = '你的偏好清晰度: ' + res.type;
+  card.appendChild(axisTitle);
+  
+  var legend = createEl('div', 'axis-clarity-legend');
+  legend.innerHTML = '<span style="background:#EDE9FE">极度清晰</span><span style="background:#DDD6FE">非常清晰</span><span style="background:#C4B5FD">一般清晰</span><span style="background:#EDE9FE">略微清晰</span><span style="background:#EDE9FE">略微清晰</span><span style="background:#C4B5FD">一般清晰</span><span style="background:#DDD6FE">非常清晰</span><span style="background:#EDE9FE">极度清晰</span>';
+  card.appendChild(legend);
+  
+  var axisDefs = [
+    {key:'ei', leftLabel:'外向', leftCode:'e', rightLabel:'内向', rightCode:'i', badge:'ei'},
+    {key:'sn', leftLabel:'实感', leftCode:'s', rightLabel:'直觉', rightCode:'n', badge:'sn'},
+    {key:'tf', leftLabel:'理性', leftCode:'t', rightLabel:'感性', rightCode:'f', badge:'tf'},
+    {key:'jp', leftLabel:'趋定', leftCode:'j', rightLabel:'顺变', rightCode:'p', badge:'jp'}
+  ];
+  
+  for(var i=0; i<axisDefs.length; i++){
+    var ax = axisDefs[i]; var p = res.pct[ax.key];
+    var clarity = Math.abs(p - 50) * 0.6;
+    var clarityText = clarity < 5 ? '略微清晰' : clarity < 15 ? '一般清晰' : clarity < 25 ? '非常清晰' : '极度清晰';
+    var biasLabel = p > 50 ? ax.leftLabel : ax.rightLabel;
+    var biasCode = p > 50 ? ax.leftCode : ax.rightCode;
+    var offsetPct = (p - 50) / 50 * 40;
+    var dotLeft = 50 + offsetPct;
+    
+    var ac = createEl('div', 'axis-card');
+    var hdr = createEl('div', 'axis-header');
+    var leftSide = createEl('div', 'axis-side');
+    leftSide.innerHTML = '<span class="axis-badge ' + ax.badge + '">' + ax.leftCode + '</span><span>' + ax.leftLabel + '</span>';
+    var rightSide = createEl('div', 'axis-side right');
+    rightSide.innerHTML = '<span class="axis-badge ' + ax.badge + '">' + ax.rightCode + '</span><span>' + ax.rightLabel + '</span>';
+    hdr.appendChild(leftSide);
+    hdr.appendChild(rightSide);
+    ac.appendChild(hdr);
+    
+    var body = createEl('div', 'axis-body');
+    var track = createEl('div', 'axis-track');
+    var centerLine = createEl('div', 'axis-center-line');
+    var gridLines = createEl('div', 'axis-grid-lines');
+    for(var g=0; g<7; g++){
+      var gl = createEl('div', 'axis-grid-line');
+      gridLines.appendChild(gl);
+    }
+    var dot = createEl('div', 'axis-dot');
+    dot.style.left = dotLeft + '%';
+    var line = createEl('div', 'axis-line');
+    if(dotLeft > 50){
+      line.style.left = '50%';
+      line.style.width = (dotLeft - 50) + '%';
+    } else {
+      line.style.left = dotLeft + '%';
+      line.style.width = (50 - dotLeft) + '%';
+    }
+    track.appendChild(gridLines);
+    track.appendChild(centerLine);
+    track.appendChild(line);
+    track.appendChild(dot);
+    body.appendChild(track);
+    
+    var footer = createEl('div', 'axis-footer');
+    footer.innerHTML = '<span>30</span><span>25</span><span>20</span><span>15</span><span>10</span><span>5</span><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span>';
+    body.appendChild(footer);
+    ac.appendChild(body);
+    
+    var cText = createEl('div', 'axis-clarity-text');
+    cText.textContent = clarityText + ' - 偏' + biasLabel + ' ' + Math.round(clarity) + '%';
+    ac.appendChild(cText);
+    
+    card.appendChild(ac);
+  }
+  
+  var stTitle = createEl('div', 'section-title');
+  stTitle.textContent = '核心特质';
+  card.appendChild(stTitle);
+  var tgrid = createEl('div', 'trait-grid');
+  for(var i=0; i<info.strengths.length; i++){
+    var box = createEl('div', 'trait-box');
+    var h5 = createEl('h5', '');
+    h5.textContent = '✓ ' + info.strengths[i];
+    box.appendChild(h5);
+    tgrid.appendChild(box);
+  }
+  for(var i=0; i<info.weaknesses.length; i++){
+    var box = createEl('div', 'trait-box wk');
+    var h5 = createEl('h5', '');
+    h5.textContent = '○ ' + info.weaknesses[i];
+    box.appendChild(h5);
+    tgrid.appendChild(box);
+  }
+  card.appendChild(tgrid);
+  
+  var cTitle = createEl('div', 'section-title');
+  cTitle.textContent = '职业适配方向';
+  card.appendChild(cTitle);
+  var clist = createEl('div', 'career-list');
+  for(var i=0; i<info.careers.length; i++){
+    var tag = createEl('span', 'career-tag');
+    tag.textContent = info.careers[i];
+    clist.appendChild(tag);
+  }
+  card.appendChild(clist);
+  
+  var note = createEl('div', '');
+  note.style.cssText = 'background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:12px;padding:16px 18px;font-size:13px;margin-top:24px;line-height:1.8;';
+  note.innerHTML = '<strong>关于结果的说明</strong><br>本测评以连续百分比呈现你的人格倾向，不强制二分。若某维度接近50/50，说明你在该维度上较为平衡。<br>人格偏好具有一定情境性，建议间隔3个月以上再测。';
+  card.appendChild(note);
+  
+  var guideWrap = createEl('div', '');
+  guideWrap.style.cssText = 'background:linear-gradient(135deg,#FAF5FF,#FFF0F5);border-radius:20px;padding:24px 20px;margin:32px 0;text-align:center;border:2px solid var(--border);';
+  var guideIcon = createEl('div', '');
+  guideIcon.style.cssText = 'font-size:36px;margin-bottom:12px;';
+  guideIcon.textContent = '🔓';
+  var guideTitle = createEl('div', '');
+  guideTitle.style.cssText = 'font-size:18px;font-weight:800;color:var(--primary);margin-bottom:8px;';
+  guideTitle.textContent = '还没完！解锁你的职场潜能';
+  var guideDesc = createEl('div', '');
+  guideDesc.style.cssText = 'font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px;';
+  guideDesc.innerHTML = '你的MBTI类型只是起点。<strong>选择你的职场角色</strong>后，我们将为你匹配专属的认知功能解读和场景化行动建议——让你的测评结果真正落地。';
+  var guideBtn = createEl('button', 'btn');
+  guideBtn.style.cssText = 'display:inline-block;border:none;padding:16px 48px;font-size:16px;border-radius:16px;cursor:pointer;font-weight:700;transition:all .3s;background:linear-gradient(135deg,var(--primary),var(--warm));color:#fff;box-shadow:0 4px 16px rgba(139,92,246,0.3);margin-top:8px;';
+  guideBtn.textContent = '🔓 解锁我的职场潜能 →';
+  guideBtn.onclick = function(){ state.page='role'; render(); };
+  guideWrap.appendChild(guideIcon);
+  guideWrap.appendChild(guideTitle);
+  guideWrap.appendChild(guideDesc);
+  guideWrap.appendChild(guideBtn);
+  card.appendChild(guideWrap);
+  
+  // 个人融入报告下载按钮
+  var onboardBtnWrap = createEl('div', '');
+  onboardBtnWrap.style.cssText = 'text-align:center;margin-top:20px;';
+  var onboardBtn = createEl('button', 'btn');
+  onboardBtn.style.cssText = 'display:inline-block;border:none;padding:14px 36px;font-size:15px;border-radius:16px;cursor:pointer;font-weight:700;transition:all .3s;background:linear-gradient(135deg,#10B981,#06B6D4);color:#fff;box-shadow:0 4px 16px rgba(16,185,129,0.3);';
+  onboardBtn.textContent = '📥 下载个人报告';
+  onboardBtn.onclick = function(){ renderPersonalReport(); };
+  onboardBtnWrap.appendChild(onboardBtn);
+  card.appendChild(onboardBtnWrap);
+  
+  app.appendChild(card);
+}
+
+function renderRole(app){
+  app.innerHTML = '';
+  var card = createEl('div', 'card anim-fade');
+  var center = createEl('div', 'center mb-4');
+  var sub = createEl('div', '');
+  sub.style.cssText = 'font-size:14px;color:var(--text-secondary);margin-bottom:8px;';
+  sub.textContent = '第二步：选择你的职场角色';
+  var h2 = createEl('h2', '');
+  h2.style.cssText = 'font-size:22px;font-weight:800;';
+  h2.textContent = userResult.type + ' · ' + MBTI_PROFILE[userResult.type].name;
+  center.appendChild(sub);
+  center.appendChild(h2);
+  card.appendChild(center);
+  
+  var grid = createEl('div', 'role-grid');
+  for(var i=0; i<ROLES.length; i++){
+    var role = ROLES[i];
+    var rc = createEl('div', 'role-card');
+    var emoji = createEl('span', 'emoji');
+    emoji.textContent = getRoleIcon(role);
+    var name = createEl('div', 'name');
+    name.textContent = role;
+    rc.appendChild(emoji);
+    rc.appendChild(name);
+    rc.onclick = (function(r){ return function(){ selectRole(r); }; })(role);
+    grid.appendChild(rc);
+  }
+  card.appendChild(grid);
+  app.appendChild(card);
+}
+
+function selectRole(role){ selectedRole=role; unlocked=false; state.page='insight'; render(); submitRole(); }
+
+function renderInsight(app){
+  app.innerHTML = '';
+  var p = MBTI_PROFILE[userResult.type];
+  var funcs = MBTI_MAP[userResult.type];
+  var labels = ['主导功能', '辅助功能', '潜能功能'];
+  var labelColors = ['bg-amber-100 text-amber-700','bg-sky-100 text-sky-700','bg-emerald-100 text-emerald-700'];
+  
+  var card = createEl('div', 'card anim-fade');
+  var center = createEl('div', 'center mb-4');
+  var sub = createEl('div', '');
+  sub.style.cssText = 'font-size:14px;color:var(--text-secondary);margin-bottom:8px;';
+  sub.textContent = '第三步：解锁你的认知功能与场景建议';
+  var h2 = createEl('h2', '');
+  h2.style.cssText = 'font-size:22px;font-weight:800;';
+  h2.textContent = userResult.type + ' · ' + selectedRole;
+  center.appendChild(sub);
+  center.appendChild(h2);
+  card.appendChild(center);
+  
+  var grid = createEl('div', 'insight-grid');
+  for(var idx=0; idx<funcs.length; idx++){
+    var fk = funcs[idx]; var fd = FUNCTION_DEF[fk];
+    var isLocked = (idx === 2 && !unlocked);
+    var ic = createEl('div', 'insight-card' + (isLocked ? ' locked' : ''));
+    var iconWrap = createEl('div', 'icon-wrap ' + fd.bg + ' ' + fd.text);
+    iconWrap.textContent = fd.icon;
+    var code = createEl('div', 'func-code');
+    code.textContent = fk;
+    var fname = createEl('div', 'func-name');
+    fname.textContent = fd.name;
+    var tag = createEl('span', 'func-tag ' + labelColors[idx]);
+    tag.textContent = labels[idx];
+    ic.appendChild(iconWrap);
+    ic.appendChild(code);
+    ic.appendChild(fname);
+    ic.appendChild(tag);
+    if(isLocked){
+      var lock = createEl('div', 'lock-overlay');
+      var lockIcon = createEl('span', 'lock-icon');
+      lockIcon.textContent = '🔒';
+      var unlockBtn = createEl('div', 'unlock-btn');
+      unlockBtn.textContent = '👆 点击解锁';
+      var hint = createEl('p', 'unlock-hint');
+      hint.textContent = '发现你的隐藏优势';
+      lock.appendChild(lockIcon);
+      lock.appendChild(unlockBtn);
+      lock.appendChild(hint);
+      ic.appendChild(lock);
+    }
+    ic.onclick = (function(fk, idx, locked){ return function(){ handleSkillClick(fk, idx, locked); }; })(fk, idx, isLocked);
+    grid.appendChild(ic);
+  }
+  card.appendChild(grid);
+  
+  var btnCenter = createEl('div', 'center mt-8');
+  var backBtn = createEl('button', 'btn btn-secondary btn-small');
+  backBtn.textContent = '← 返回结果';
+  backBtn.onclick = function(){ state.page='result'; render(); };
+  btnCenter.appendChild(backBtn);
+  card.appendChild(btnCenter);
+  app.appendChild(card);
+}
+
+function handleSkillClick(funcKey, idx, isLocked){
+  try {
+    if(isLocked){ unlocked=true; renderInsight(getEl('app')); setTimeout(function(){ handleSkillClick(funcKey, idx, false); }, 300); return; }
+    var fd = FUNCTION_DEF[funcKey];
+    var tips = (SCENE_TIPS[funcKey] && SCENE_TIPS[funcKey][selectedRole]) || SCENE_TIPS_GENERAL[funcKey] || [];
+    var p = MBTI_PROFILE[userResult.type];
+    var labels = ['主导功能', '辅助功能', '潜能功能'];
+    
+    var modalInner = getEl('modal-inner');
+    modalInner.innerHTML = '';
+    
+    var center = createEl('div', 'center mb-6');
+    var iconWrap = createEl('div', 'icon-wrap ' + fd.bg + ' ' + fd.text);
+    iconWrap.style.cssText = 'width:72px;height:72px;font-size:36px;margin:0 auto 12px;border-radius:20px;display:flex;align-items:center;justify-content:center;';
+    iconWrap.textContent = fd.icon;
+    var h3 = createEl('h3', '');
+    h3.style.cssText = 'font-size:26px;font-weight:800;';
+    h3.textContent = funcKey + ' · ' + fd.name;
+    var sub = createEl('p', '');
+    sub.style.cssText = 'color:var(--text-secondary);margin-top:4px;';
+    sub.textContent = userResult.type + ' · ' + selectedRole + ' · ' + labels[idx];
+    center.appendChild(iconWrap);
+    center.appendChild(h3);
+    center.appendChild(sub);
+    modalInner.appendChild(center);
+    
+    var desc = createEl('div', '');
+    desc.style.cssText = 'background:#F8F9FA;border-radius:14px;padding:18px;margin-bottom:20px;';
+    var dp = createEl('p', '');
+    dp.style.cssText = 'color:var(--text-secondary);line-height:1.7;';
+    dp.textContent = fd.desc;
+    desc.appendChild(dp);
+    modalInner.appendChild(desc);
+    
+    if(tips.length > 0){
+      for(var i=0; i<tips.length; i++){
+        var tip = tips[i];
+        var item = createEl('div', 'tip-item');
+        var title = createEl('div', 'tip-title');
+        var num = createEl('span', 'tip-num');
+        num.textContent = (i+1).toString();
+        title.appendChild(num);
+        title.appendChild(document.createTextNode(tip.title));
+        var body = createEl('div', 'tip-body');
+        body.textContent = tip.content;
+        item.appendChild(title);
+        item.appendChild(body);
+        modalInner.appendChild(item);
+      }
+    } else {
+      var empty = createEl('div', 'center');
+      empty.style.cssText = 'padding:30px;color:var(--text-secondary);';
+      empty.innerHTML = '<div style="font-size:36px;margin-bottom:8px;">🌱</div><p>场景化建议持续更新中...</p>';
+      modalInner.appendChild(empty);
+    }
+    
+    var closeDiv = createEl('div', 'modal-close');
+    var closeBtn = createEl('button', 'btn btn-small');
+    closeBtn.textContent = '知道了';
+    closeBtn.onclick = closeModal;
+    closeDiv.appendChild(closeBtn);
+    modalInner.appendChild(closeDiv);
+    
+    getEl('modal').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  } catch (e) {
+    console.error('handleSkillClick error:', e);
+    alert('加载建议时出错: ' + (e.message || e));
+  }
+}
+
+function closeModal(){ getEl('modal').classList.remove('show'); document.body.style.overflow = ''; }
+
+function renderPersonalReport(){
+  if(!userResult || !userResult.type){
+    alert('请先完成测评'); return;
+  }
+  var res = userResult;
+  var info = MBTI_PROFILE[res.type];
+  var html = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>MBTI个人报告 - ' + res.type + '</title><style>body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;max-width:800px;margin:0 auto;padding:40px 24px;line-height:1.8;color:#2D2A32;}h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,#8B5CF6,#F472B6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;}h2{font-size:20px;font-weight:700;color:#8B5CF6;margin-top:32px;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #EDE9FE;}h3{font-size:16px;font-weight:700;color:#6B6570;margin-top:20px;margin-bottom:10px;}.card{background:#fff;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 4px 16px rgba(139,92,246,0.08);border:1px solid #F3E8FF;}.badge{display:inline-block;background:linear-gradient(135deg,#8B5CF6,#F472B6);color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-right:6px;margin-bottom:6px;}.label{color:#6B6570;font-size:13px;font-weight:600;margin-bottom:4px;}.value{font-size:14px;margin-bottom:12px;}.trait-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0;}@media(max-width:600px){.trait-grid{grid-template-columns:1fr;}}.trait-box{background:linear-gradient(135deg,#FAF5FF,#FFF0F5);border-radius:12px;padding:14px;font-size:13px;border-left:4px solid #8B5CF6;}.trait-box.wk{background:#FEF3C7;border-left-color:#F59E0B;}.axis-card{background:#fff;border-radius:12px;padding:18px;margin-bottom:14px;border:1px solid #F3E8FF;}.axis-header{display:flex;justify-content:space-between;margin-bottom:8px;}.axis-side{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;}.axis-side.right{flex-direction:row-reverse;}.axis-badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#EDE9FE;color:#8B5CF6;font-size:13px;font-weight:800;}.axis-body{position:relative;height:60px;display:flex;align-items:center;}.axis-track{position:relative;width:100%;height:4px;background:#EDE9FE;border-radius:2px;}.axis-center-line{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:2px;height:12px;background:#8B5CF6;border-radius:1px;}.axis-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#8B5CF6,#F472B6);border:3px solid #fff;box-shadow:0 2px 8px rgba(139,92,246,0.4);}.axis-footer{display:flex;justify-content:space-between;font-size:11px;color:#6B6570;margin-top:4px;padding:0 4px;}.career-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;}.career-tag{display:inline-block;background:#EDE9FE;color:#8B5CF6;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;}.print-btn{position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,#8B5CF6,#F472B6);color:#fff;border:none;padding:14px 28px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(139,92,246,0.4);}@media print{.print-btn{display:none;}body{padding:20px;}.card{box-shadow:none;border:1px solid #ddd;}}</style></head><body>';
+  
+  // Header
+  html += '<div style="text-align:center;margin-bottom:32px;"><div style="font-size:13px;color:#6B6570;margin-bottom:8px;">MBTI · 拥抱不完美的自己 · 个人报告</div><h1>' + res.type + ' · ' + info.name + '</h1><div style="font-size:15px;color:#6B6570;margin-bottom:12px;">' + info.tagline + '</div><div><span class="badge">' + info.archetype + '</span><span class="badge">' + info.emoji + '</span></div></div>';
+  
+  // Validity warning
+  if(res.validityIssues && res.validityIssues.length > 0){
+    html += '<div class="card" style="background:#FEF3C7;border-color:#FCD34D;"><strong>效度提示：</strong>' + res.validityIssues.join('；') + '。建议心态平稳时重测。</div>';
+  }
+  
+  // 4 Axes
+  html += '<div class="card"><h2>📊 你的偏好清晰度</h2>';
+  var axisDefs = [
+    {key:'ei', left:'外向(E)', right:'内向(I)'},
+    {key:'sn', left:'实感(S)', right:'直觉(N)'},
+    {key:'tf', left:'理性(T)', right:'感性(F)'},
+    {key:'jp', left:'趋定(J)', right:'顺变(P)'}
+  ];
+  for(var i=0;i<axisDefs.length;i++){
+    var ax = axisDefs[i]; var p = res.pct[ax.key];
+    var clarity = Math.abs(p - 50) * 0.6;
+    var clarityText = clarity < 5 ? '略微清晰' : clarity < 15 ? '一般清晰' : clarity < 25 ? '非常清晰' : '极度清晰';
+    var bias = p > 50 ? ax.left : ax.right;
+    var dotLeft = 50 + ((p - 50) / 50 * 40);
+    html += '<div class="axis-card"><div class="axis-header"><div class="axis-side"><span class="axis-badge">' + ax.left.charAt(ax.left.length-2) + '</span><span>' + ax.left + '</span></div><div class="axis-side right"><span>' + ax.right + '</span><span class="axis-badge">' + ax.right.charAt(ax.right.length-2) + '</span></div></div>';
+    html += '<div class="axis-body"><div class="axis-track"><div class="axis-center-line"></div><div class="axis-dot" style="left:' + dotLeft + '%"></div></div></div>';
+    html += '<div style="text-align:center;font-size:13px;color:#6B6570;margin-top:4px;">' + clarityText + ' - 偏' + bias + ' ' + Math.round(clarity) + '%</div></div>';
+  }
+  html += '</div>';
+  
+  // Core traits
+  html += '<div class="card"><h2>✨ 核心特质</h2><div class="trait-grid">';
+  for(var i=0;i<info.strengths.length;i++){
+    html += '<div class="trait-box"><strong>✓ ' + info.strengths[i] + '</strong></div>';
+  }
+  for(var i=0;i<info.weaknesses.length;i++){
+    html += '<div class="trait-box wk"><strong>○ ' + info.weaknesses[i] + '</strong></div>';
+  }
+  html += '</div></div>';
+  
+  // Careers
+  html += '<div class="card"><h2>💼 职业适配方向</h2><div class="career-list">';
+  for(var i=0;i<info.careers.length;i++){
+    html += '<span class="career-tag">' + info.careers[i] + '</span>';
+  }
+  html += '</div></div>';
+  
+  // Role insight (if selected)
+  if(selectedRole && MBTI_MAP[res.type]){
+    var funcs = MBTI_MAP[res.type];
+    var labels = ['主导功能','辅助功能','潜能功能'];
+    html += '<div class="card"><h2>🔓 职场潜能 · ' + selectedRole + '</h2>';
+    for(var idx=0;idx<funcs.length;idx++){
+      var fk = funcs[idx]; var fd = FUNCTION_DEF[fk];
+      html += '<div class="trait-box"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="font-size:20px;">' + fd.icon + '</span><strong>' + fk + ' · ' + fd.name + '</strong><span style="background:#EDE9FE;color:#8B5CF6;padding:2px 8px;border-radius:10px;font-size:11px;">' + labels[idx] + '</span></div><div style="font-size:13px;color:#6B6570;">' + fd.desc + '</div></div>';
+    }
+    html += '</div>';
+  }
+  
+  // Type description - safe check
+  if(info.desc){
+    html += '<div class="card"><h2>📝 类型描述</h2><div style="font-size:14px;color:#6B6570;line-height:1.8;">' + info.desc + '</div></div>';
+  }
+  
+  // Footer
+  html += '<div style="text-align:center;color:#6B6570;font-size:12px;margin-top:40px;padding-top:20px;border-top:1px solid #F3E8FF;">本报告基于MBTI类型生成，仅供自我认知与团队融入参考，不作为任用或淘汰依据。<br>测评人：' + (state.nickname || '匿名') + ' · 类型：' + res.type + ' · 生成时间：' + new Date().toLocaleString('zh-CN') + '</div>';
+  html += '<button class="print-btn" onclick="window.print()">🖨️ 打印/保存PDF</button></body></html>';
+  
+  var win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+}
+
+window.onerror = function(msg, url, line){
+  alert('JS Error: ' + msg + ' at line ' + line);
+  return true;
+};
+
+var state={page:'welcome',nickname:'',answers:{},currentQPage:0};
+var submitted=false;
+var isSubmitting=false;
+var userResult=null;
+var selectedRole='';
+var answers={};
+var currentPage=0;
+loadData();
+render();
+</script>
+</body>
+</html>
